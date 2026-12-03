@@ -25,6 +25,7 @@ function Animal({
   label,
   selected,
   tone,
+  shape,
   skipRef,
   onSelect,
   onSettled,
@@ -39,6 +40,7 @@ function Animal({
   label: string;
   selected: boolean;
   tone: string;
+  shape: string;
   skipRef: RefObject<boolean>;
   onSelect: () => void;
   onSettled: () => void;
@@ -68,27 +70,30 @@ function Animal({
   });
 
   return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-pressed={selected}
-      className={`focus-visible:ring-accent absolute inset-0 z-20 touch-none rounded-full focus-visible:ring-2 focus-visible:outline-none ${tone} ${selected ? "ring-accent ring-2" : ""}`}
-      onPointerDown={(event) => {
-        onSelect();
-        onPointerDown(event);
-      }}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerCancel={onPointerCancel}
+    <div
+      className={`pointer-events-none absolute top-1/2 left-1/2 z-20 -translate-x-1/2 -translate-y-1/2 ${shape}`}
     >
-      <div ref={ref} className="flex size-full items-center justify-center">
+      <button
+        type="button"
+        aria-label={label}
+        aria-pressed={selected}
+        className={`focus-visible:ring-accent pointer-events-auto size-full touch-none focus-visible:ring-2 focus-visible:outline-none ${tone} ${selected ? "ring-accent animate-bounce-soft ring-2" : "animate-breathe"}`}
+        onPointerDown={(event) => {
+          onSelect();
+          onPointerDown(event);
+        }}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+      >
         <div
-          className={`size-[78%] ${selected ? "animate-bounce-soft" : "animate-breathe"}`}
+          ref={ref}
+          className="pointer-events-none size-full p-[6%] [&_svg]:pointer-events-none"
         >
           {children}
         </div>
-      </div>
-    </button>
+      </button>
+    </div>
   );
 }
 
@@ -145,7 +150,7 @@ export function HareBoard() {
 
   return (
     <div
-      className="bg-muted relative aspect-[5/3] w-full rounded-[2rem] shadow-xl"
+      className="bg-muted @container relative aspect-[5/3] w-full rounded-[2rem] shadow-xl"
       data-hare-board
     >
       <svg
@@ -188,18 +193,18 @@ export function HareBoard() {
           <div
             key={node.id}
             data-node={node.id}
-            className="absolute aspect-square w-[16%] -translate-x-1/2 -translate-y-1/2"
+            className="pointer-events-none absolute size-0"
             style={{
               left: `${(node.x / 800) * 100}%`,
               top: `${(node.y / 480) * 100}%`,
             }}
           >
-            <span className="bg-card pointer-events-none absolute inset-[30%] rounded-full shadow-sm" />
+            <span className="bg-card pointer-events-none absolute size-7 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-sm" />
             {destination ? (
               <button
                 type="button"
                 aria-label={t.hare.moveTo}
-                className="absolute inset-0 z-10 rounded-full"
+                className="pointer-events-auto absolute top-1/2 left-1/2 z-10 size-[14cqw] -translate-x-1/2 -translate-y-1/2 rounded-full"
                 onClick={() => {
                   const id = selected;
                   if (!id) return;
@@ -222,6 +227,7 @@ export function HareBoard() {
                 })}
                 selected={selected === hound.id}
                 tone="text-primary"
+                shape="size-[18cqw]"
                 skipRef={skipRef}
                 onSelect={() => choose(hound.id)}
                 onSettled={unlock}
@@ -240,6 +246,7 @@ export function HareBoard() {
                 })}
                 selected={selected === "hare"}
                 tone="text-accent"
+                shape="aspect-[80/88] w-[18cqw]"
                 skipRef={skipRef}
                 onSelect={() => choose("hare")}
                 onSettled={unlock}
