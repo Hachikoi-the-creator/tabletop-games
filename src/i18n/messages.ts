@@ -5,6 +5,7 @@ export const en = {
   tagline: "Pass the tablet when the turn changes.",
   language: "Language",
   sound: "Sound",
+  theme: "Dark mode",
   lobby: {
     greeting: "Three little games, one cozy table.",
     checkers: "Checkers",
@@ -29,6 +30,8 @@ export const en = {
     again: "{name} plays again",
     drawTitle: "It's a draw",
     winTitle: "{name} wins",
+    whoFirst: "Who goes first?",
+    whoFirstHint: "Pick a side to start this game.",
   },
   players: {
     berry: "Berry",
@@ -38,7 +41,7 @@ export const en = {
   },
   checkers: {
     rules: [
-      "Berry moves first. Pieces stand on the dark squares, and a man steps one square diagonally forward.",
+      "The starting side is chosen before the first move. Pieces stand on the dark squares, and a man steps one square diagonally forward.",
       "A jump takes an adjacent rival and lands in the empty square just beyond. Men may jump forward or backward. If a jump exists you must take one, and that piece keeps jumping while it can.",
       "The far row crowns a king. A king steps one square in any diagonal direction. Crowning ends the turn, even mid-jump.",
       "Take every rival piece, or leave them without a move, to win. The same position three times, or eighty quiet king moves, is a draw.",
@@ -53,7 +56,7 @@ export const en = {
   },
   mancala: {
     rules: [
-      "This is Kalah. Four seeds start in each of the six pits. Pebble owns the bottom row and the store on the right, and moves first. Berry owns the top row and the store on the left.",
+      "This is Kalah. Four seeds start in each of the six pits. Pebble owns the bottom row and the store on the right. Berry owns the top row and the store on the left. The starting side is chosen before the first move.",
       "Pick up every seed in one of your pits and sow them one by one, counterclockwise. Skip the rival store.",
       "If the last seed lands in your store, you play again. If it lands in an empty pit of yours and the opposite pit has seeds, both go into your store.",
       "When one row is empty, the other player keeps what remains. Whoever has more seeds in their store wins. An equal count is a draw.",
@@ -66,7 +69,7 @@ export const en = {
   },
   hare: {
     rules: [
-      "Three hounds start on the left. The hare starts on the right unless you choose another start for the next game. The hounds move first.",
+      "Three hounds start on the left. The hare starts on the right unless you choose another start for the next game. The starting side is chosen before the first move.",
       "Slide one piece along a line to an empty point. The hare may move in any direction. A hound may move forward or sideways, never back toward the left. Nothing is captured.",
       "The hounds win when the hare has nowhere to go.",
       "The hare wins by standing to the left of every hound, when the hounds have no move, or when they step only sideways ten times in a row.",
@@ -92,6 +95,7 @@ export const es: Messages = {
   tagline: "Pasa la tablet cuando cambie el turno.",
   language: "Idioma",
   sound: "Sonido",
+  theme: "Modo oscuro",
   lobby: {
     greeting: "Tres juegos pequeños, una mesa acogedora.",
     checkers: "Damas",
@@ -116,6 +120,8 @@ export const es: Messages = {
     again: "{name} juega otra vez",
     drawTitle: "Empate",
     winTitle: "Gana {name}",
+    whoFirst: "¿Quién empieza?",
+    whoFirstHint: "Elige quién hace el primer movimiento.",
   },
   players: {
     berry: "Mora",
@@ -125,7 +131,7 @@ export const es: Messages = {
   },
   checkers: {
     rules: [
-      "Mora empieza. Las fichas van en las casillas oscuras y un peón avanza una casilla en diagonal.",
+      "El bando que empieza se elige antes del primer movimiento. Las fichas van en las casillas oscuras y un peón avanza una casilla en diagonal.",
       "Un salto come a un rival vecino y cae en la casilla vacía de detrás. Los peones pueden saltar hacia adelante o hacia atrás. Si hay salto, hay que hacerlo, y esa ficha sigue saltando mientras pueda.",
       "La última fila corona un rey. Un rey se mueve una casilla en cualquier diagonal. Coronar termina el turno, aunque queden saltos.",
       "Ganas si comes todas las fichas rivales o las dejas sin movimiento. La misma posición tres veces, u ochenta movimientos de rey sin captura ni coronación, es empate.",
@@ -140,7 +146,7 @@ export const es: Messages = {
   },
   mancala: {
     rules: [
-      "Esta es la variante Kalah. Hay cuatro semillas en cada uno de los seis hoyos. Guijarro tiene la fila de abajo y el depósito de la derecha, y empieza. Mora tiene la fila de arriba y el depósito de la izquierda.",
+      "Esta es la variante Kalah. Hay cuatro semillas en cada uno de los seis hoyos. Guijarro tiene la fila de abajo y el depósito de la derecha. Mora tiene la fila de arriba y el depósito de la izquierda. El bando que empieza se elige antes del primer movimiento.",
       "Recoge todas las semillas de uno de tus hoyos y siémbralas de una en una, en sentido contrario a las agujas del reloj. El depósito rival se salta.",
       "Si la última semilla cae en tu depósito, juegas otra vez. Si cae en un hoyo vacío tuyo y el de enfrente tiene semillas, ambas van a tu depósito.",
       "Cuando una fila se queda vacía, el otro jugador se queda con lo que aún tenga. Gana quien junte más semillas en su depósito. Si empatan, hay empate.",
@@ -153,7 +159,7 @@ export const es: Messages = {
   },
   hare: {
     rules: [
-      "Tres sabuesos empiezan a la izquierda. La liebre empieza a la derecha, salvo que elijas otro inicio para la próxima partida. Empiezan los sabuesos.",
+      "Tres sabuesos empiezan a la izquierda. La liebre empieza a la derecha, salvo que elijas otro inicio para la próxima partida. El bando que empieza se elige antes del primer movimiento.",
       "Desliza una ficha por una línea hasta un punto vacío. La liebre puede moverse en cualquier dirección. Un sabueso puede avanzar o moverse de lado, nunca de vuelta hacia la izquierda. No hay capturas.",
       "Los sabuesos ganan cuando la liebre no tiene ningún movimiento.",
       "La liebre gana si queda a la izquierda de todos los sabuesos, si ellos se quedan sin movimiento, o si solo se mueven de lado diez veces seguidas.",

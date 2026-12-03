@@ -251,6 +251,14 @@ describe("checkers", () => {
     expect(next.winner).toBeNull();
   });
 
+  it("lets either side open", () => {
+    const light = createCheckers("light");
+    expect(light.turn).toBe("light");
+    expect(
+      getLegalMoves(light).every((move) => move.pieceId.startsWith("light")),
+    ).toBe(true);
+  });
+
   it("undoes a move", () => {
     const state = createCheckers();
     const move = getLegalMoves(state)[0]!;

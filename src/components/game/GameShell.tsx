@@ -4,6 +4,7 @@ import { useMessages } from "@/i18n";
 import { useSettings } from "@/store/settingsStore";
 import { Button } from "@/components/ui/Button";
 import { LanguageToggle } from "@/components/ui/LanguageToggle";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Modal } from "@/components/ui/Modal";
 import { TurnIndicator } from "./TurnIndicator";
 import { WinModal } from "./WinModal";
@@ -58,6 +59,7 @@ export function GameShell({
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <LanguageToggle />
+            <ThemeToggle />
             <Button
               variant={sfx ? "secondary" : "ghost"}
               aria-pressed={sfx}

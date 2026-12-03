@@ -41,13 +41,13 @@ let sowIds = 0;
  * On screen the top row reads 12…7 so the pits line up with their opposites.
  * Sowing skips the rival store.
  */
-export function createMancala(): MancalaState {
+export function createMancala(first: Player = "light"): MancalaState {
   const pits = Array.from({ length: 14 }, () => 0);
   for (let pit = 0; pit < PITS_PER_SIDE; pit += 1) {
     pits[pit] = STARTING_SEEDS;
     pits[pit + 7] = STARTING_SEEDS;
   }
-  return { pits, turn: "light", winner: null, past: [], log: [], last: null };
+  return { pits, turn: first, winner: null, past: [], log: [], last: null };
 }
 
 export function ownsPit(player: Player, pit: number) {

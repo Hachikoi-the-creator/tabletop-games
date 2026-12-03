@@ -8,16 +8,19 @@ import {
   type HareMove,
   type HareStart,
   type HareState,
+  type Side,
 } from "./logic/engine";
 
 type HareStore = HareState & {
   locked: boolean;
   gameId: number;
   start: HareStart;
+  pendingStart: boolean;
   play: (move: HareMove) => void;
   undo: () => void;
   unlock: () => void;
   newGame: () => void;
+  begin: (side: Side) => void;
   setStart: (start: HareStart) => void;
 };
 
@@ -26,9 +29,10 @@ export const useHare = create<HareStore>((set, get) => ({
   locked: false,
   gameId: 0,
   start: "right",
+  pendingStart: true,
   play: (move) => {
     const current = get();
-    if (current.locked || current.winner) return;
+    if (current.locked || current.winner || current.pendingStart) return;
     const next = applyHare(current, move);
     if (next === current) return;
     set({ ...next, locked: true });
@@ -36,18 +40,22 @@ export const useHare = create<HareStore>((set, get) => ({
   },
   undo: () => {
     const current = get();
-    if (current.locked || current.past.length === 0) return;
+    if (current.locked || current.past.length === 0 || current.pendingStart)
+      return;
     const next = undoHare(current);
     if (next === current) return;
     set({ ...next, locked: true });
   },
   unlock: () => set({ locked: false }),
-  newGame: () => {
+  newGame: () => set({ pendingStart: true }),
+  begin: (side) => {
+    const current = get();
     set({
-      ...createHare(hareNodeFor(get().start)),
+      ...createHare(hareNodeFor(current.start), side),
       locked: false,
-      gameId: get().gameId + 1,
-      start: get().start,
+      gameId: current.gameId + 1,
+      start: current.start,
+      pendingStart: false,
     });
   },
   setStart: (start) => set({ start }),

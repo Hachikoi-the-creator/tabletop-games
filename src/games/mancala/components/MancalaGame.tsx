@@ -1,4 +1,5 @@
 import { fill, useMessages } from "@/i18n";
+import { FirstPlayerDialog } from "@/components/game/FirstPlayerDialog";
 import { GameShell } from "@/components/game/GameShell";
 import { pitLabel, type Player } from "../logic/engine";
 import { useMancala } from "../store";
@@ -20,6 +21,8 @@ export function MancalaGame({ onMenu }: MancalaGameProps) {
   const newGame = useMancala((state) => state.newGame);
   const toggleFlip = useMancala((state) => state.toggleFlip);
   const gameId = useMancala((state) => state.gameId);
+  const pendingStart = useMancala((state) => state.pendingStart);
+  const begin = useMancala((state) => state.begin);
   const names: Record<Player, string> = {
     light: t.players.pebble,
     dark: t.players.berry,
@@ -37,30 +40,40 @@ export function MancalaGame({ onMenu }: MancalaGameProps) {
         : null;
 
   return (
-    <GameShell
-      title={t.lobby.mancala}
-      turn={
-        again
-          ? fill(t.common.again, { name: names[turn] })
-          : fill(t.common.turn, { name: names[turn] })
-      }
-      tone={turn === "dark" ? "primary" : "secondary"}
-      busy={locked}
-      canUndo={past.length > 0}
-      onUndo={undo}
-      onNewGame={newGame}
-      onMenu={onMenu}
-      onFlip={toggleFlip}
-      rules={t.mancala.rules}
-      log={log.map((entry) =>
-        fill(t.mancala.sowed, {
-          name: names[entry.player],
-          n: pitLabel(entry.pit),
-        }),
-      )}
-      win={win}
-    >
-      <MancalaBoard key={gameId} />
-    </GameShell>
+    <>
+      <GameShell
+        title={t.lobby.mancala}
+        turn={
+          again
+            ? fill(t.common.again, { name: names[turn] })
+            : fill(t.common.turn, { name: names[turn] })
+        }
+        tone={turn === "dark" ? "primary" : "secondary"}
+        busy={locked || pendingStart}
+        canUndo={past.length > 0 && !pendingStart}
+        onUndo={undo}
+        onNewGame={newGame}
+        onMenu={onMenu}
+        onFlip={toggleFlip}
+        rules={t.mancala.rules}
+        log={log.map((entry) =>
+          fill(t.mancala.sowed, {
+            name: names[entry.player],
+            n: pitLabel(entry.pit),
+          }),
+        )}
+        win={pendingStart ? null : win}
+      >
+        <MancalaBoard key={gameId} />
+      </GameShell>
+      <FirstPlayerDialog
+        open={pendingStart}
+        choices={[
+          { id: "light", label: t.players.pebble },
+          { id: "dark", label: t.players.berry },
+        ]}
+        onChoose={(id) => begin(id === "dark" ? "dark" : "light")}
+      />
+    </>
   );
 }

@@ -3,6 +3,7 @@ import type { Route } from "@/hooks/useRoute";
 import { useSettings } from "@/store/settingsStore";
 import { Button } from "@/components/ui/Button";
 import { LanguageToggle } from "@/components/ui/LanguageToggle";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { BunnyFace, HoundFace, RoundFace } from "@/components/game/faces";
 
 type LobbyProps = {
@@ -41,6 +42,7 @@ export function Lobby({ onPlay }: LobbyProps) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <LanguageToggle />
+          <ThemeToggle />
           <Button
             variant={sfx ? "secondary" : "ghost"}
             aria-pressed={sfx}

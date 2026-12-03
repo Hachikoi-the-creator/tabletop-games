@@ -72,7 +72,7 @@ function Animal({
       type="button"
       aria-label={label}
       aria-pressed={selected}
-      className={`focus-visible:ring-accent absolute z-10 size-14 -translate-x-1/2 -translate-y-1/2 touch-none rounded-full focus-visible:ring-2 focus-visible:outline-none sm:size-16 ${tone} ${selected ? "ring-accent ring-2" : ""}`}
+      className={`focus-visible:ring-accent absolute inset-0 z-20 touch-none rounded-full focus-visible:ring-2 focus-visible:outline-none ${tone} ${selected ? "ring-accent ring-2" : ""}`}
       onPointerDown={(event) => {
         onSelect();
         onPointerDown(event);
@@ -81,8 +81,10 @@ function Animal({
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerCancel}
     >
-      <div ref={ref}>
-        <div className={selected ? "animate-bounce-soft" : "animate-breathe"}>
+      <div ref={ref} className="flex size-full items-center justify-center">
+        <div
+          className={`size-[78%] ${selected ? "animate-bounce-soft" : "animate-breathe"}`}
+        >
           {children}
         </div>
       </div>
@@ -148,7 +150,7 @@ export function HareBoard() {
     >
       <svg
         viewBox="0 0 800 480"
-        className="absolute inset-0 h-full w-full"
+        className="pointer-events-none absolute inset-0 h-full w-full"
         aria-hidden
       >
         <ellipse
@@ -186,18 +188,18 @@ export function HareBoard() {
           <div
             key={node.id}
             data-node={node.id}
-            className="absolute size-0"
+            className="absolute aspect-square w-[16%] -translate-x-1/2 -translate-y-1/2"
             style={{
               left: `${(node.x / 800) * 100}%`,
               top: `${(node.y / 480) * 100}%`,
             }}
           >
-            <span className="bg-card absolute size-8 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-sm" />
+            <span className="bg-card pointer-events-none absolute inset-[30%] rounded-full shadow-sm" />
             {destination ? (
               <button
                 type="button"
                 aria-label={t.hare.moveTo}
-                className="absolute z-10 size-12 -translate-x-1/2 -translate-y-1/2"
+                className="absolute inset-0 z-10 rounded-full"
                 onClick={() => {
                   const id = selected;
                   if (!id) return;
@@ -207,7 +209,7 @@ export function HareBoard() {
                   if (move) play(move);
                 }}
               >
-                <span className="bg-accent animate-pulse-dot absolute top-1/2 left-1/2 size-5 rounded-full" />
+                <span className="bg-accent animate-pulse-target pointer-events-none absolute inset-[28%] rounded-full" />
               </button>
             ) : null}
             {hound ? (
@@ -225,10 +227,7 @@ export function HareBoard() {
                 onSettled={unlock}
                 {...bind}
               >
-                <HoundFace
-                  mark={hound.id !== "h1"}
-                  className="size-14 sm:size-16"
-                />
+                <HoundFace mark={hound.id !== "h1"} className="size-full" />
               </Animal>
             ) : null}
             {hareHere ? (
@@ -246,7 +245,7 @@ export function HareBoard() {
                 onSettled={unlock}
                 {...bind}
               >
-                <BunnyFace className="size-14 sm:size-16" />
+                <BunnyFace className="size-full" />
               </Animal>
             ) : null}
           </div>

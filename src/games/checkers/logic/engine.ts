@@ -176,7 +176,7 @@ function notation(move: CheckersMove, promoted: boolean) {
   return `${squareName(move.fromRow, move.fromCol)}${joiner}${squareName(move.toRow, move.toCol)}${promoted ? "=K" : ""}`;
 }
 
-export function createCheckers(): CheckersState {
+export function createCheckers(first: Player = "dark"): CheckersState {
   const pieces: Piece[] = [];
   let darkCount = 0;
   let lightCount = 0;
@@ -206,7 +206,7 @@ export function createCheckers(): CheckersState {
   }
   const state: CheckersState = {
     pieces,
-    turn: "dark",
+    turn: first,
     chainPieceId: null,
     winner: null,
     draw: false,

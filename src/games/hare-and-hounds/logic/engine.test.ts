@@ -146,6 +146,14 @@ describe("hare and hounds", () => {
     expect(state.reason).toBe("stuck");
   });
 
+  it("lets the hare open", () => {
+    const state = createHare(10, "hare");
+    expect(state.turn).toBe("hare");
+    expect(getLegalMoves(state).every((move) => move.side === "hare")).toBe(
+      true,
+    );
+  });
+
   it("undoes a move and ignores a move onto an occupied point", () => {
     const state = createHare();
     const played = applyHare(state, { side: "hounds", houndId: "h1", to: 2 });

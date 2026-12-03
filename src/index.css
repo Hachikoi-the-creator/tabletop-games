@@ -17,6 +17,22 @@
   --font-body: "Nunito", ui-sans-serif, system-ui, sans-serif;
 }
 
+html.dark {
+  color-scheme: dark;
+  --color-background: #161311;
+  --color-foreground: #f6f1e8;
+  --color-card: #3c342c;
+  --color-muted: #241e1a;
+  --color-muted-foreground: #c9bbaa;
+  --color-primary: #e07a96;
+  --color-primary-foreground: #fff7f8;
+  --color-secondary: #3f6b4a;
+  --color-secondary-foreground: #f3faf3;
+  --color-accent: #e2a84b;
+  --color-accent-foreground: #2c2112;
+  --color-border: #51463c;
+}
+
 html,
 body,
 #root {
@@ -98,6 +114,18 @@ body {
   }
 }
 
+@keyframes pulse-target {
+  0%,
+  100% {
+    transform: scale(0.9);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
 @keyframes pulse-dot {
   0%,
   100% {
@@ -164,6 +192,10 @@ body {
 
 .animate-drift {
   animation: drift 14s ease-in-out infinite;
+}
+
+.animate-pulse-target {
+  animation: pulse-target 1.3s ease-in-out infinite;
 }
 
 .animate-pulse-dot {

@@ -6,16 +6,19 @@ import {
   undoMove,
   type CheckersMove,
   type CheckersState,
+  type Player,
 } from "./logic/engine";
 
 type CheckersStore = CheckersState & {
   locked: boolean;
   flipped: boolean;
   gameId: number;
+  pendingStart: boolean;
   play: (move: CheckersMove) => void;
   undo: () => void;
   unlock: () => void;
   newGame: () => void;
+  begin: (player: Player) => void;
   toggleFlip: () => void;
 };
 
@@ -24,9 +27,16 @@ export const useCheckers = create<CheckersStore>((set, get) => ({
   locked: false,
   flipped: false,
   gameId: 0,
+  pendingStart: true,
   play: (move) => {
     const current = get();
-    if (current.locked || current.winner || current.draw) return;
+    if (
+      current.locked ||
+      current.winner ||
+      current.draw ||
+      current.pendingStart
+    )
+      return;
     const next = applyMove(current, move);
     if (next === current) return;
     set({ ...next, locked: true });
@@ -37,18 +47,21 @@ export const useCheckers = create<CheckersStore>((set, get) => ({
   },
   undo: () => {
     const current = get();
-    if (current.locked || current.past.length === 0) return;
+    if (current.locked || current.past.length === 0 || current.pendingStart)
+      return;
     const next = undoMove(current);
     if (next === current) return;
     set({ ...next, locked: true });
   },
   unlock: () => set({ locked: false }),
-  newGame: () => {
+  newGame: () => set({ pendingStart: true }),
+  begin: (player) => {
     set({
-      ...createCheckers(),
+      ...createCheckers(player),
       locked: false,
       flipped: get().flipped,
       gameId: get().gameId + 1,
+      pendingStart: false,
     });
   },
   toggleFlip: () => set((state) => ({ flipped: !state.flipped })),

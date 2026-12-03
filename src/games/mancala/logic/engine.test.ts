@@ -105,6 +105,12 @@ describe("mancala", () => {
     expect(total(next.pits)).toBe(3);
   });
 
+  it("lets berry open", () => {
+    const state = createMancala("dark");
+    expect(state.turn).toBe("dark");
+    expect(getLegalPits(state)).toEqual([7, 8, 9, 10, 11, 12]);
+  });
+
   it("rejects an empty pit or a rival pit and undoes a sow", () => {
     const state = createMancala();
     expect(applyMancala(state, 7)).toBe(state);

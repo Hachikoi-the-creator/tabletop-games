@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { fill, useMessages } from "@/i18n";
-import { Button } from "@/components/ui/Button";
+import { FirstPlayerDialog } from "@/components/game/FirstPlayerDialog";
 import { GameShell } from "@/components/game/GameShell";
+import { Button } from "@/components/ui/Button";
 import { type HareStart } from "../logic/engine";
 import { useHare } from "../store";
 import { HareBoard } from "./HareBoard";
@@ -27,6 +28,8 @@ export function HareGame({ onMenu }: HareGameProps) {
   const newGame = useHare((state) => state.newGame);
   const unlock = useHare((state) => state.unlock);
   const setStart = useHare((state) => state.setStart);
+  const pendingStart = useHare((state) => state.pendingStart);
+  const begin = useHare((state) => state.begin);
   const names = { hounds: t.players.hounds, hare: t.players.hare };
   const startLabel = {
     right: t.hare.right,
@@ -54,37 +57,49 @@ export function HareGame({ onMenu }: HareGameProps) {
     : null;
 
   return (
-    <GameShell
-      title={t.lobby.hare}
-      turn={fill(t.common.turn, { name: names[turn] })}
-      tone={turn === "hounds" ? "primary" : "accent"}
-      detail={streak > 0 ? fill(t.hare.streak, { n: streak }) : undefined}
-      busy={locked}
-      canUndo={past.length > 0}
-      onUndo={undo}
-      onNewGame={newGame}
-      onMenu={onMenu}
-      rules={t.hare.rules}
-      log={log.map(
-        (entry) => `${names[entry.side]} ${entry.from + 1} → ${entry.to + 1}`,
-      )}
-      win={win}
-      extra={
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-muted-foreground text-sm">{t.hare.start}</span>
-          {starts.map((option) => (
-            <Button
-              key={option}
-              variant={start === option ? "primary" : "ghost"}
-              onClick={() => setStart(option)}
-            >
-              {startLabel[option]}
-            </Button>
-          ))}
-        </div>
-      }
-    >
-      <HareBoard key={gameId} />
-    </GameShell>
+    <>
+      <GameShell
+        title={t.lobby.hare}
+        turn={fill(t.common.turn, { name: names[turn] })}
+        tone={turn === "hounds" ? "primary" : "accent"}
+        detail={streak > 0 ? fill(t.hare.streak, { n: streak }) : undefined}
+        busy={locked || pendingStart}
+        canUndo={past.length > 0 && !pendingStart}
+        onUndo={undo}
+        onNewGame={newGame}
+        onMenu={onMenu}
+        rules={t.hare.rules}
+        log={log.map(
+          (entry) => `${names[entry.side]} ${entry.from + 1} → ${entry.to + 1}`,
+        )}
+        win={pendingStart ? null : win}
+        extra={
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-muted-foreground text-sm">
+              {t.hare.start}
+            </span>
+            {starts.map((option) => (
+              <Button
+                key={option}
+                variant={start === option ? "primary" : "ghost"}
+                onClick={() => setStart(option)}
+              >
+                {startLabel[option]}
+              </Button>
+            ))}
+          </div>
+        }
+      >
+        <HareBoard key={gameId} />
+      </GameShell>
+      <FirstPlayerDialog
+        open={pendingStart}
+        choices={[
+          { id: "hounds", label: t.players.hounds },
+          { id: "hare", label: t.players.hare },
+        ]}
+        onChoose={(id) => begin(id === "hare" ? "hare" : "hounds")}
+      />
+    </>
   );
 }

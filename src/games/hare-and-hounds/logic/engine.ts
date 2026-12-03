@@ -150,7 +150,7 @@ export function settleHare(state: HareState): HareState {
   return state;
 }
 
-export function createHare(hareNode = 10): HareState {
+export function createHare(hareNode = 10, first: Side = "hounds"): HareState {
   const hare =
     HOUND_STARTS.has(hareNode) || hareNode < 0 || hareNode >= NODES.length
       ? 10
@@ -162,7 +162,7 @@ export function createHare(hareNode = 10): HareState {
       { id: "h3", node: 3 },
     ],
     hare,
-    turn: "hounds",
+    turn: first,
     sidewaysStreak: 0,
     winner: null,
     reason: null,

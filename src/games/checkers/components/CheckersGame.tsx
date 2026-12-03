@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { fill, useMessages } from "@/i18n";
+import { FirstPlayerDialog } from "@/components/game/FirstPlayerDialog";
 import { GameShell } from "@/components/game/GameShell";
 import { useCheckers } from "../store";
 import { CheckersBoard } from "./CheckersBoard";
@@ -23,6 +24,8 @@ export function CheckersGame({ onMenu }: CheckersGameProps) {
   const unlock = useCheckers((state) => state.unlock);
   const toggleFlip = useCheckers((state) => state.toggleFlip);
   const gameId = useCheckers((state) => state.gameId);
+  const pendingStart = useCheckers((state) => state.pendingStart);
+  const begin = useCheckers((state) => state.begin);
   const names = { dark: t.players.berry, light: t.players.pebble };
 
   useEffect(() => {
@@ -47,25 +50,35 @@ export function CheckersGame({ onMenu }: CheckersGameProps) {
       : null;
 
   return (
-    <GameShell
-      title={t.lobby.checkers}
-      turn={
-        chainPieceId
-          ? t.checkers.chain
-          : fill(t.common.turn, { name: names[turn] })
-      }
-      tone={turn === "dark" ? "primary" : "secondary"}
-      busy={locked}
-      canUndo={past.length > 0}
-      onUndo={undo}
-      onNewGame={newGame}
-      onMenu={onMenu}
-      onFlip={toggleFlip}
-      rules={t.checkers.rules}
-      log={log.map((entry) => `${names[entry.player]} ${entry.text}`)}
-      win={win}
-    >
-      <CheckersBoard key={gameId} />
-    </GameShell>
+    <>
+      <GameShell
+        title={t.lobby.checkers}
+        turn={
+          chainPieceId
+            ? t.checkers.chain
+            : fill(t.common.turn, { name: names[turn] })
+        }
+        tone={turn === "dark" ? "primary" : "secondary"}
+        busy={locked || pendingStart}
+        canUndo={past.length > 0 && !pendingStart}
+        onUndo={undo}
+        onNewGame={newGame}
+        onMenu={onMenu}
+        onFlip={toggleFlip}
+        rules={t.checkers.rules}
+        log={log.map((entry) => `${names[entry.player]} ${entry.text}`)}
+        win={pendingStart ? null : win}
+      >
+        <CheckersBoard key={gameId} />
+      </GameShell>
+      <FirstPlayerDialog
+        open={pendingStart}
+        choices={[
+          { id: "dark", label: t.players.berry },
+          { id: "light", label: t.players.pebble },
+        ]}
+        onChoose={(id) => begin(id === "light" ? "light" : "dark")}
+      />
+    </>
   );
 }
