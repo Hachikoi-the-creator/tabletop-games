@@ -1,0 +1,71 @@
+import { useEffect } from "react";
+import { fill, useMessages } from "@/i18n";
+import { GameShell } from "@/components/game/GameShell";
+import { useCheckers } from "../store";
+import { CheckersBoard } from "./CheckersBoard";
+
+type CheckersGameProps = {
+  onMenu: () => void;
+};
+
+export function CheckersGame({ onMenu }: CheckersGameProps) {
+  const t = useMessages();
+  const turn = useCheckers((state) => state.turn);
+  const chainPieceId = useCheckers((state) => state.chainPieceId);
+  const winner = useCheckers((state) => state.winner);
+  const draw = useCheckers((state) => state.draw);
+  const noProgress = useCheckers((state) => state.noProgress);
+  const log = useCheckers((state) => state.log);
+  const past = useCheckers((state) => state.past);
+  const locked = useCheckers((state) => state.locked);
+  const undo = useCheckers((state) => state.undo);
+  const newGame = useCheckers((state) => state.newGame);
+  const unlock = useCheckers((state) => state.unlock);
+  const toggleFlip = useCheckers((state) => state.toggleFlip);
+  const gameId = useCheckers((state) => state.gameId);
+  const names = { dark: t.players.berry, light: t.players.pebble };
+
+  useEffect(() => {
+    if (!locked) return;
+    const timer = window.setTimeout(() => unlock(), 1200);
+    return () => window.clearTimeout(timer);
+  }, [locked, log.length, unlock]);
+
+  const win = winner
+    ? {
+        title: fill(t.common.winTitle, { name: names[winner] }),
+        body: fill(t.checkers.win, { name: names[winner] }),
+      }
+    : draw
+      ? {
+          title: t.common.drawTitle,
+          body:
+            noProgress >= 80
+              ? t.checkers.drawProgress
+              : t.checkers.drawRepetition,
+        }
+      : null;
+
+  return (
+    <GameShell
+      title={t.lobby.checkers}
+      turn={
+        chainPieceId
+          ? t.checkers.chain
+          : fill(t.common.turn, { name: names[turn] })
+      }
+      tone={turn === "dark" ? "primary" : "secondary"}
+      busy={locked}
+      canUndo={past.length > 0}
+      onUndo={undo}
+      onNewGame={newGame}
+      onMenu={onMenu}
+      onFlip={toggleFlip}
+      rules={t.checkers.rules}
+      log={log.map((entry) => `${names[entry.player]} ${entry.text}`)}
+      win={win}
+    >
+      <CheckersBoard key={gameId} />
+    </GameShell>
+  );
+}

@@ -1,0 +1,147 @@
+import { useState } from "react";
+import type { ReactNode } from "react";
+import { useMessages } from "@/i18n";
+import { useSettings } from "@/store/settingsStore";
+import { Button } from "@/components/ui/Button";
+import { LanguageToggle } from "@/components/ui/LanguageToggle";
+import { Modal } from "@/components/ui/Modal";
+import { TurnIndicator } from "./TurnIndicator";
+import { WinModal } from "./WinModal";
+
+type GameShellProps = {
+  title: string;
+  turn: string;
+  tone: "primary" | "secondary" | "accent";
+  detail?: string;
+  busy: boolean;
+  canUndo: boolean;
+  onUndo: () => void;
+  onNewGame: () => void;
+  onMenu: () => void;
+  onFlip?: () => void;
+  rules: string[];
+  log: string[];
+  extra?: ReactNode;
+  win: { title: string; body: string } | null;
+  children: ReactNode;
+};
+
+export function GameShell({
+  title,
+  turn,
+  tone,
+  detail,
+  busy,
+  canUndo,
+  onUndo,
+  onNewGame,
+  onMenu,
+  onFlip,
+  rules,
+  log,
+  extra,
+  win,
+  children,
+}: GameShellProps) {
+  const t = useMessages();
+  const sfx = useSettings((state) => state.sfx);
+  const toggleSfx = useSettings((state) => state.toggleSfx);
+  const [rulesOpen, setRulesOpen] = useState(false);
+
+  return (
+    <main className="mx-auto grid min-h-dvh max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
+      <section className="flex min-w-0 flex-col gap-4">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-muted-foreground text-sm">{t.appName}</p>
+            <h1 className="font-display text-3xl">{title}</h1>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <LanguageToggle />
+            <Button
+              variant={sfx ? "secondary" : "ghost"}
+              aria-pressed={sfx}
+              onClick={toggleSfx}
+            >
+              {t.sound}
+            </Button>
+          </div>
+        </header>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <TurnIndicator label={turn} tone={tone} detail={detail} />
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="ghost"
+              onClick={onUndo}
+              disabled={!canUndo || busy}
+            >
+              {t.common.undo}
+            </Button>
+            <Button variant="ghost" onClick={onNewGame}>
+              {t.common.newGame}
+            </Button>
+            {onFlip ? (
+              <Button variant="ghost" onClick={onFlip}>
+                {t.common.flip}
+              </Button>
+            ) : null}
+            <Button variant="ghost" onClick={() => setRulesOpen(true)}>
+              {t.common.rules}
+            </Button>
+            <Button variant="secondary" onClick={onMenu}>
+              {t.common.menu}
+            </Button>
+          </div>
+        </div>
+        {extra}
+        <div className={busy ? "pointer-events-none" : undefined}>
+          {children}
+        </div>
+      </section>
+      <aside className="bg-card h-fit rounded-3xl p-4 shadow-sm">
+        <h2 className="font-display text-lg">{t.common.history}</h2>
+        {log.length === 0 ? (
+          <p className="text-muted-foreground mt-3 text-sm">
+            {t.common.emptyHistory}
+          </p>
+        ) : (
+          <ol className="mt-3 flex max-h-80 flex-col gap-1 overflow-auto text-sm">
+            {log.map((entry, index) => (
+              <li
+                key={`${entry}-${index}`}
+                className="bg-muted rounded-xl px-3 py-1.5"
+              >
+                {entry}
+              </li>
+            ))}
+          </ol>
+        )}
+      </aside>
+      <Modal
+        open={rulesOpen}
+        title={t.common.rules}
+        onClose={() => setRulesOpen(false)}
+      >
+        <ol className="text-muted-foreground flex list-decimal flex-col gap-2 pl-5 text-sm">
+          {rules.map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
+        </ol>
+        <Button
+          className="mt-5"
+          variant="ghost"
+          onClick={() => setRulesOpen(false)}
+        >
+          {t.common.close}
+        </Button>
+      </Modal>
+      <WinModal
+        open={win !== null}
+        title={win?.title ?? ""}
+        body={win?.body ?? ""}
+        onRematch={onNewGame}
+        onMenu={onMenu}
+      />
+    </main>
+  );
+}

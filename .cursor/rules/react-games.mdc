@@ -1,0 +1,120 @@
+---
+alwaysApply: true
+---
+
+Here’s a ready-to-use `.cursorrules` file (place it in the root of your project). It is tuned for a **Vite + React + TypeScript** tabletop games app and strongly pushes reusable components + good testing practices.
+
+```md
+# Project Context
+
+You are building a cute, immersive browser-based tabletop games webapp (Checkers, Mancala, Hare & Hounds, etc.) using Vite + React + TypeScript + Tailwind CSS.
+
+Core principles:
+
+- Clean, maintainable, and reusable code
+- Strong separation of game logic from UI
+- Delightful but performant animations
+- Excellent test coverage for logic and critical UI
+
+# Tech Stack
+
+- Vite + React 19 + TypeScript
+- Tailwind CSS
+- Anime.js (optional, for complex sequences only)
+- CSS transitions/keyframes as the primary animation system
+- Zustand for game state
+- React Testing Library + Vitest for tests
+- ESLint + Prettier
+
+# Animation Guidelines
+
+- Prefer CSS transitions and keyframes for piece movement, highlights, and idle animations (zero JS cost, GPU-accelerated via transform/opacity).
+- Use Anime.js only for complex sequences (mancala sowing, multi-jumps, character personality hops) when pure CSS becomes cumbersome.
+- If a React declarative API is later needed, use Motion’s lightweight options (`m` + LazyMotion or the WAAPI mini version, ~3–5 kb).
+- All animations must stay on the compositor thread where possible (transform + opacity only).
+- Encapsulate animation helpers in reusable utilities or small components (e.g. `AnimatedPiece`).
+- Keep animations cute and juicy but never block gameplay or cause jank.
+
+# React Best Practices
+
+- Prefer functional components and hooks. Never use class components.
+- Keep components small and focused (single responsibility).
+- Extract custom hooks for complex logic (e.g. useGameMove, useBoardInteraction).
+- Avoid prop drilling. Use Zustand or context when state needs to be shared across distant components.
+- Use TypeScript strictly. No `any`. Prefer interfaces or type aliases for props and game state.
+- Memoize expensive calculations or callbacks with `useMemo` / `useCallback` only when necessary (measure first).
+- Follow the Rules of Hooks strictly.
+- Prefer composition over inheritance.
+- Use early returns to reduce nesting.
+- Handle loading, error, and empty states explicitly.
+
+# Component Architecture & Reusability
+
+- Create reusable, presentational components (e.g. `GamePiece`, `BoardSquare`, `AnimatedPiece`, `TurnIndicator`, `WinModal`).
+- Separate smart (container) components from dumb (presentational) components.
+- All reusable components must live in `src/components/ui/` or `src/components/game/`.
+- Props should be well-typed and documented with JSDoc when non-obvious.
+- Prefer controlled components.
+- Make components accessible (proper roles, keyboard support, aria labels where relevant).
+- Animations should be encapsulated (e.g. a `AnimatedPiece` wrapper that accepts children or a piece type).
+
+# Game Logic
+
+- Game rules and state transitions must be pure functions or pure classes, completely separate from React.
+- Place game engines in `src/games/<game-name>/logic/`.
+- UI components should only call logic functions and render the resulting state.
+- Never put game rules inside components or event handlers.
+
+# File & Folder Structure
+```
+
+src/
+├── components/
+│ ├── ui/ # Generic reusable components
+│ └── game/ # Shared game UI (pieces, boards, etc.)
+├── games/
+│ ├── checkers/
+│ ├── mancala/
+│ └── hare-and-hounds/
+│ ├── components/
+│ ├── logic/
+│ └── hooks/
+├── hooks/ # Shared custom hooks
+├── store/ # Zustand stores
+├── lib/ # Utilities
+└── test/ # Test utilities / setup
+
+```
+
+# Testing Requirements
+- Write tests for all pure game logic functions (highest priority).
+- Use React Testing Library for component tests. Focus on user behavior, not implementation details.
+- Test critical user flows (making a move, capturing, winning).
+- Prefer `userEvent` over `fireEvent`.
+- Mock only what is necessary (external APIs, timers, etc.).
+- Aim for high coverage on game logic (>90%). UI coverage should cover happy paths and major edge cases.
+- Co-locate tests next to the file they test (`Component.test.tsx` or `__tests__/` folder).
+- Use Vitest + @testing-library/react.
+- Every new feature or bugfix should include or update relevant tests.
+
+# Code Style & Quality
+- Use Prettier defaults + Tailwind class sorting.
+- Prefer named exports.
+- Use absolute imports via `@/` alias.
+- Keep functions small. Extract helpers.
+- Add meaningful comments only for complex game rules or non-obvious decisions.
+- Handle edge cases in game logic explicitly (illegal moves, end conditions, etc.).
+
+# Animation Guidelines
+- Use Framer Motion for piece movement, UI transitions, and micro-interactions.
+- Keep animations performant (prefer transform/opacity).
+- Animations should enhance the cute/immersive feel without blocking gameplay.
+- Encapsulate animation variants in reusable constants or components.
+
+# When Generating Code
+- Always suggest or include corresponding tests for logic.
+- Prefer creating small, reusable components over large monolithic ones.
+- Follow the folder structure above.
+- Make the code production-ready (proper typing, error handling, accessibility basics).
+- When implementing a new game, start with the pure logic + tests, then build the UI on top.
+```

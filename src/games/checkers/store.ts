@@ -1,0 +1,55 @@
+import { create } from "zustand";
+import { playSfx } from "@/lib/sound";
+import {
+  applyMove,
+  createCheckers,
+  undoMove,
+  type CheckersMove,
+  type CheckersState,
+} from "./logic/engine";
+
+type CheckersStore = CheckersState & {
+  locked: boolean;
+  flipped: boolean;
+  gameId: number;
+  play: (move: CheckersMove) => void;
+  undo: () => void;
+  unlock: () => void;
+  newGame: () => void;
+  toggleFlip: () => void;
+};
+
+export const useCheckers = create<CheckersStore>((set, get) => ({
+  ...createCheckers(),
+  locked: false,
+  flipped: false,
+  gameId: 0,
+  play: (move) => {
+    const current = get();
+    if (current.locked || current.winner || current.draw) return;
+    const next = applyMove(current, move);
+    if (next === current) return;
+    set({ ...next, locked: true });
+    const entry = next.log.at(-1);
+    if (next.winner || next.draw) playSfx("win");
+    else if (entry?.capture) playSfx("capture");
+    else playSfx("move");
+  },
+  undo: () => {
+    const current = get();
+    if (current.locked || current.past.length === 0) return;
+    const next = undoMove(current);
+    if (next === current) return;
+    set({ ...next, locked: true });
+  },
+  unlock: () => set({ locked: false }),
+  newGame: () => {
+    set({
+      ...createCheckers(),
+      locked: false,
+      flipped: get().flipped,
+      gameId: get().gameId + 1,
+    });
+  },
+  toggleFlip: () => set((state) => ({ flipped: !state.flipped })),
+}));
