@@ -2,22 +2,13 @@ type FaceProps = {
   className?: string;
 };
 
-export function RoundFace({
-  crowned = false,
-  className = "",
-}: FaceProps & { crowned?: boolean }) {
+export function RoundFace({ className = "" }: FaceProps) {
   return (
     <svg
       viewBox="0 0 80 80"
       className={`overflow-visible ${className}`}
       aria-hidden
     >
-      {crowned ? (
-        <path
-          d="M16 30 26 14l8 12 6-16 6 16 8-12 10 16"
-          className="fill-accent animate-pop"
-        />
-      ) : null}
       <circle cx="40" cy="46" r="26" fill="currentColor" />
       <circle cx="31" cy="44" r="3.2" className="fill-foreground" />
       <circle cx="49" cy="44" r="3.2" className="fill-foreground" />

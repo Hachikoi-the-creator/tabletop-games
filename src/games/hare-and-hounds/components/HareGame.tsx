@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { Rabbit } from "lucide-react";
 import { fill, useMessages } from "@/i18n";
 import { FirstPlayerDialog } from "@/components/game/FirstPlayerDialog";
 import { GameShell } from "@/components/game/GameShell";
@@ -75,7 +76,8 @@ export function HareGame({ onMenu }: HareGameProps) {
         win={pendingStart ? null : win}
         extra={
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-muted-foreground text-sm">
+            <span className="text-muted-foreground flex items-center gap-1 text-sm">
+              <Rabbit className="size-4" aria-hidden />
               {t.hare.start}
             </span>
             {starts.map((option) => (

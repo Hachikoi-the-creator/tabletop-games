@@ -1,8 +1,14 @@
 import { useEffect, useState } from "react";
 
-export type Route = "lobby" | "checkers" | "mancala" | "hare-and-hounds";
+export type Route =
+  "lobby" | "checkers" | "mancala" | "hare-and-hounds" | "connect-four";
 
-const routes: Route[] = ["checkers", "mancala", "hare-and-hounds"];
+const routes: Route[] = [
+  "checkers",
+  "mancala",
+  "hare-and-hounds",
+  "connect-four",
+];
 
 export function readRoute(): Route {
   const hash = window.location.hash.replace(/^#\/?/, "");

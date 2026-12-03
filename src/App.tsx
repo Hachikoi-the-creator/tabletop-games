@@ -3,6 +3,7 @@ import { useMessages } from "@/i18n";
 import { useRoute } from "@/hooks/useRoute";
 import { Lobby } from "@/components/lobby/Lobby";
 import { CheckersGame } from "@/games/checkers/components/CheckersGame";
+import { ConnectGame } from "@/games/connect-four/components/ConnectGame";
 import { HareGame } from "@/games/hare-and-hounds/components/HareGame";
 import { MancalaGame } from "@/games/mancala/components/MancalaGame";
 import { useSettings } from "@/store/settingsStore";
@@ -23,5 +24,7 @@ export function App() {
     return <MancalaGame onMenu={() => navigate("lobby")} />;
   if (route === "hare-and-hounds")
     return <HareGame onMenu={() => navigate("lobby")} />;
+  if (route === "connect-four")
+    return <ConnectGame onMenu={() => navigate("lobby")} />;
   return <Lobby onPlay={navigate} />;
 }

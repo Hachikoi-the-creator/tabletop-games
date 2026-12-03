@@ -1,0 +1,55 @@
+import { create } from "zustand";
+import { playSfx } from "@/lib/sound";
+import {
+  createConnect,
+  dropDisc,
+  undoConnect,
+  type ConnectState,
+  type Player,
+} from "./logic/engine";
+
+type ConnectStore = ConnectState & {
+  locked: boolean;
+  gameId: number;
+  pendingStart: boolean;
+  motion: "drop" | "undo" | null;
+  play: (column: number) => void;
+  undo: () => void;
+  newGame: () => void;
+  begin: (player: Player) => void;
+};
+
+export const useConnect = create<ConnectStore>((set, get) => ({
+  ...createConnect(),
+  locked: false,
+  gameId: 0,
+  pendingStart: true,
+  motion: null,
+  play: (column) => {
+    const current = get();
+    if (current.winner || current.draw || current.pendingStart) return;
+    const next = dropDisc(current, column);
+    if (next === current) return;
+    set({ ...next, motion: "drop" });
+    if (next.winner || next.draw) playSfx("win");
+    else playSfx("move");
+  },
+  undo: () => {
+    const current = get();
+    if (current.past.length === 0 || current.pendingStart) return;
+    const next = undoConnect(current);
+    if (next === current) return;
+    set({ ...next, motion: "undo" });
+  },
+  newGame: () => set({ pendingStart: true }),
+  begin: (player) => {
+    const current = get();
+    set({
+      ...createConnect(player),
+      locked: false,
+      gameId: current.gameId + 1,
+      pendingStart: false,
+      motion: null,
+    });
+  },
+}));

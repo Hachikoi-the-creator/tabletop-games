@@ -163,6 +163,15 @@ body {
   }
 }
 
+@keyframes drop-disc {
+  from {
+    transform: translateY(-280%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
 @keyframes rise {
   from {
     transform: translateY(8px);
@@ -204,6 +213,10 @@ body {
 
 .animate-confetti {
   animation: confetti-fall 1.15s ease-out forwards;
+}
+
+.animate-drop-disc {
+  animation: drop-disc 0.38s cubic-bezier(0.2, 0.75, 0.2, 1);
 }
 
 .animate-rise {

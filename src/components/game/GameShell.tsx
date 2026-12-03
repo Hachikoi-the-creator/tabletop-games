@@ -1,5 +1,14 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
+import {
+  BookOpen,
+  FlipVertical2,
+  House,
+  RotateCcw,
+  Undo2,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { useMessages } from "@/i18n";
 import { useSettings } from "@/store/settingsStore";
 import { Button } from "@/components/ui/Button";
@@ -65,6 +74,11 @@ export function GameShell({
               aria-pressed={sfx}
               onClick={toggleSfx}
             >
+              {sfx ? (
+                <Volume2 className="size-4" aria-hidden />
+              ) : (
+                <VolumeX className="size-4" aria-hidden />
+              )}
               {t.sound}
             </Button>
           </div>
@@ -77,20 +91,25 @@ export function GameShell({
               onClick={onUndo}
               disabled={!canUndo || busy}
             >
+              <Undo2 className="size-4" aria-hidden />
               {t.common.undo}
             </Button>
             <Button variant="ghost" onClick={onNewGame}>
+              <RotateCcw className="size-4" aria-hidden />
               {t.common.newGame}
             </Button>
             {onFlip ? (
               <Button variant="ghost" onClick={onFlip}>
+                <FlipVertical2 className="size-4" aria-hidden />
                 {t.common.flip}
               </Button>
             ) : null}
             <Button variant="ghost" onClick={() => setRulesOpen(true)}>
+              <BookOpen className="size-4" aria-hidden />
               {t.common.rules}
             </Button>
             <Button variant="secondary" onClick={onMenu}>
+              <House className="size-4" aria-hidden />
               {t.common.menu}
             </Button>
           </div>

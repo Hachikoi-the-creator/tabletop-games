@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { PointerEvent as ReactPointerEvent, RefObject } from "react";
+import { Circle, Crown } from "lucide-react";
 import { fill, useMessages } from "@/i18n";
 import { hopElement } from "@/lib/motion";
 import { RoundFace } from "@/components/game/faces";
@@ -74,7 +75,16 @@ function CheckerPiece({
         <div
           className={`size-full ${selected ? "animate-bounce-soft" : "animate-breathe"}`}
         >
-          <RoundFace crowned={piece.kind === "king"} className="size-full" />
+          <span className="relative block size-full">
+            <RoundFace className="size-full" />
+            {piece.kind === "king" ? (
+              <Crown
+                className="text-accent absolute top-0 left-1/2 size-[46%] -translate-x-1/2 -translate-y-[18%]"
+                strokeWidth={2.25}
+                aria-hidden
+              />
+            ) : null}
+          </span>
         </div>
       </div>
     </button>
@@ -189,7 +199,11 @@ export function CheckersBoard() {
                     className="absolute inset-0 z-0"
                     onClick={() => play(move)}
                   >
-                    <span className="bg-accent animate-pulse-dot absolute top-1/2 left-1/2 size-4 rounded-full" />
+                    <Circle
+                      className="text-accent animate-pulse-dot absolute top-1/2 left-1/2 size-8"
+                      strokeWidth={3}
+                      aria-hidden
+                    />
                   </button>
                 ) : null}
                 {occupant ? (
@@ -236,7 +250,16 @@ export function CheckersBoard() {
                 transform: "translate(-50%, -50%)",
               }}
             >
-              <RoundFace crowned={dragged.kind === "king"} />
+              <span className="relative block size-full">
+                <RoundFace className="size-full" />
+                {dragged.kind === "king" ? (
+                  <Crown
+                    className="text-accent absolute top-0 left-1/2 size-[46%] -translate-x-1/2 -translate-y-[18%]"
+                    strokeWidth={2.25}
+                    aria-hidden
+                  />
+                ) : null}
+              </span>
             </div>,
             document.body,
           )

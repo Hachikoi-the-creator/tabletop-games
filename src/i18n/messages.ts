@@ -7,13 +7,15 @@ export const en = {
   sound: "Sound",
   theme: "Dark mode",
   lobby: {
-    greeting: "Three little games, one cozy table.",
+    greeting: "Four little games, one cozy table.",
     checkers: "Checkers",
     checkersBlurb: "Hop, jump, and crown a king.",
     mancala: "Mancala",
     mancalaBlurb: "Sow the seeds and steal the harvest.",
     hare: "Hare & Hounds",
     hareBlurb: "One bunny, three pups, and no way back.",
+    connect: "Connect 4",
+    connectBlurb: "Drop four in a row.",
     play: "Play",
   },
   common: {
@@ -86,6 +88,17 @@ export const en = {
     stuck: "The hounds have nowhere to go.",
     streak: "Sideways in a row: {n}",
   },
+  connect: {
+    rules: [
+      "The starting side is chosen before the first move. Berry and Pebble take turns dropping a disc into one of seven columns.",
+      "A disc falls to the lowest open space in that column.",
+      "Line up four of your discs across, down, or on a diagonal to win.",
+      "If every space fills and nobody has four in a row, the game is a draw.",
+    ],
+    column: "Drop in column {n}",
+    win: "{name} lined up four.",
+    draw: "The board filled with no four in a row.",
+  },
 };
 
 export type Messages = typeof en;
@@ -97,13 +110,15 @@ export const es: Messages = {
   sound: "Sonido",
   theme: "Modo oscuro",
   lobby: {
-    greeting: "Tres juegos pequeños, una mesa acogedora.",
+    greeting: "Cuatro juegos pequeños, una mesa acogedora.",
     checkers: "Damas",
     checkersBlurb: "Salta, come y corona un rey.",
     mancala: "Mancala",
     mancalaBlurb: "Siembra las semillas y recoge la cosecha.",
     hare: "Liebre y sabuesos",
     hareBlurb: "Una liebre, tres cachorros y nadie retrocede.",
+    connect: "Conecta 4",
+    connectBlurb: "Deja caer cuatro en línea.",
     play: "Jugar",
   },
   common: {
@@ -175,6 +190,17 @@ export const es: Messages = {
     stalled: "Los sabuesos dudaron demasiado.",
     stuck: "Los sabuesos se quedaron sin movimiento.",
     streak: "De lado seguidos: {n}",
+  },
+  connect: {
+    rules: [
+      "El bando que empieza se elige antes del primer movimiento. Mora y Guijarro se turnan para soltar un disco en una de las siete columnas.",
+      "El disco cae hasta el hueco más bajo de esa columna.",
+      "Gana quien alinee cuatro discos en horizontal, vertical o diagonal.",
+      "Si el tablero se llena sin cuatro en línea, hay empate.",
+    ],
+    column: "Soltar en la columna {n}",
+    win: "{name} alineó cuatro.",
+    draw: "El tablero se llenó sin cuatro en línea.",
   },
 };
 

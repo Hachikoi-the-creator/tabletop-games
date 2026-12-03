@@ -1,3 +1,4 @@
+import { Crown } from "lucide-react";
 import { useMessages } from "@/i18n";
 import type { Route } from "@/hooks/useRoute";
 import { useSettings } from "@/store/settingsStore";
@@ -12,12 +13,13 @@ type LobbyProps = {
 
 const games: {
   route: Route;
-  title: "checkers" | "mancala" | "hare";
-  blurb: "checkersBlurb" | "mancalaBlurb" | "hareBlurb";
+  title: "checkers" | "mancala" | "hare" | "connect";
+  blurb: "checkersBlurb" | "mancalaBlurb" | "hareBlurb" | "connectBlurb";
 }[] = [
   { route: "checkers", title: "checkers", blurb: "checkersBlurb" },
   { route: "mancala", title: "mancala", blurb: "mancalaBlurb" },
   { route: "hare-and-hounds", title: "hare", blurb: "hareBlurb" },
+  { route: "connect-four", title: "connect", blurb: "connectBlurb" },
 ];
 
 export function Lobby({ onPlay }: LobbyProps) {
@@ -52,7 +54,7 @@ export function Lobby({ onPlay }: LobbyProps) {
           </Button>
         </div>
       </header>
-      <div className="relative grid gap-4 md:grid-cols-3">
+      <div className="relative grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {games.map((game) => (
           <button
             key={game.route}
@@ -66,8 +68,13 @@ export function Lobby({ onPlay }: LobbyProps) {
                   <span className="text-primary block size-16">
                     <RoundFace />
                   </span>
-                  <span className="text-secondary block size-16">
-                    <RoundFace crowned />
+                  <span className="text-secondary relative block size-16">
+                    <RoundFace />
+                    <Crown
+                      className="text-accent absolute top-0 left-1/2 size-7 -translate-x-1/2 -translate-y-1"
+                      strokeWidth={2.25}
+                      aria-hidden
+                    />
                   </span>
                 </>
               ) : null}
@@ -77,6 +84,16 @@ export function Lobby({ onPlay }: LobbyProps) {
                     <span
                       key={index}
                       className="bg-accent size-5 rounded-full shadow-sm"
+                    />
+                  ))}
+                </span>
+              ) : null}
+              {game.title === "connect" ? (
+                <span className="flex items-end gap-1.5">
+                  {Array.from({ length: 4 }, (_, index) => (
+                    <span
+                      key={index}
+                      className={`${index % 2 === 0 ? "bg-primary" : "bg-accent"} size-8 rounded-full shadow-sm`}
                     />
                   ))}
                 </span>

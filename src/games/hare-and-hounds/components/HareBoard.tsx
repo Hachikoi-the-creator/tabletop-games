@@ -5,6 +5,7 @@ import type {
   ReactNode,
   RefObject,
 } from "react";
+import { Footprints } from "lucide-react";
 import { fill, useMessages } from "@/i18n";
 import { hopElement, type Personality } from "@/lib/motion";
 import { BunnyFace, HoundFace } from "@/components/game/faces";
@@ -214,7 +215,12 @@ export function HareBoard() {
                   if (move) play(move);
                 }}
               >
-                <span className="bg-accent animate-pulse-target pointer-events-none absolute inset-[28%] rounded-full" />
+                <span className="bg-accent animate-pulse-target pointer-events-none absolute inset-[18%] rounded-full" />
+                <Footprints
+                  className="text-accent-foreground pointer-events-none absolute top-1/2 left-1/2 size-[48%] -translate-x-1/2 -translate-y-1/2"
+                  strokeWidth={2.5}
+                  aria-hidden
+                />
               </button>
             ) : null}
             {hound ? (
