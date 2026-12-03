@@ -1,0 +1,79 @@
+import { create } from "zustand";
+import { playSfx } from "@/lib/sound";
+import {
+  createMemory,
+  flipCard,
+  resolveMemory,
+  undoMemory,
+  type MemoryState,
+  type Player,
+} from "./logic/engine";
+
+type MemoryStore = MemoryState & {
+  gameId: number;
+  pendingStart: boolean;
+  pending: "match" | "mismatch" | null;
+  play: (index: number) => void;
+  resolve: () => void;
+  undo: () => void;
+  newGame: () => void;
+  begin: (player: Player) => void;
+};
+
+export const useMemory = create<MemoryStore>((set, get) => ({
+  ...createMemory(),
+  gameId: 0,
+  pendingStart: true,
+  pending: null,
+  play: (index) => {
+    const current = get();
+    if (
+      current.winner ||
+      current.draw ||
+      current.pendingStart ||
+      current.pending
+    )
+      return;
+    const next = flipCard(current, index);
+    if (next === current) return;
+    const second = next.open.length === 2 ? next.open[1] : undefined;
+    const first = next.open[0];
+    const matched =
+      second !== undefined &&
+      first !== undefined &&
+      next.cards[first]?.icon === next.cards[second]?.icon;
+    set({
+      ...next,
+      pending: second === undefined ? null : matched ? "match" : "mismatch",
+    });
+    playSfx("move");
+  },
+  resolve: () => {
+    const current = get();
+    const next = resolveMemory(current);
+    if (next === current) {
+      set({ pending: null });
+      return;
+    }
+    set({ ...next, pending: null });
+    if (next.winner || next.draw) playSfx("win");
+    else if (next.last?.matched) playSfx("capture");
+    else playSfx("move");
+  },
+  undo: () => {
+    const current = get();
+    if (current.past.length === 0 || current.pendingStart) return;
+    const next = undoMemory(current);
+    if (next === current) return;
+    set({ ...next, pending: null });
+  },
+  newGame: () => set({ pendingStart: true, pending: null }),
+  begin: (player) => {
+    set({
+      ...createMemory(player),
+      gameId: get().gameId + 1,
+      pendingStart: false,
+      pending: null,
+    });
+  },
+}));

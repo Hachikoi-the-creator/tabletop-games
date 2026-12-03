@@ -1,4 +1,4 @@
-import { Crown } from "lucide-react";
+import { Cat, Crown, Rabbit } from "lucide-react";
 import { useMessages } from "@/i18n";
 import type { Route } from "@/hooks/useRoute";
 import { useSettings } from "@/store/settingsStore";
@@ -13,13 +13,21 @@ type LobbyProps = {
 
 const games: {
   route: Route;
-  title: "checkers" | "mancala" | "hare" | "connect";
-  blurb: "checkersBlurb" | "mancalaBlurb" | "hareBlurb" | "connectBlurb";
+  title: "checkers" | "mancala" | "hare" | "connect" | "dots" | "memory";
+  blurb:
+    | "checkersBlurb"
+    | "mancalaBlurb"
+    | "hareBlurb"
+    | "connectBlurb"
+    | "dotsBlurb"
+    | "memoryBlurb";
 }[] = [
   { route: "checkers", title: "checkers", blurb: "checkersBlurb" },
   { route: "mancala", title: "mancala", blurb: "mancalaBlurb" },
   { route: "hare-and-hounds", title: "hare", blurb: "hareBlurb" },
   { route: "connect-four", title: "connect", blurb: "connectBlurb" },
+  { route: "dots-and-boxes", title: "dots", blurb: "dotsBlurb" },
+  { route: "memory", title: "memory", blurb: "memoryBlurb" },
 ];
 
 export function Lobby({ onPlay }: LobbyProps) {
@@ -54,7 +62,7 @@ export function Lobby({ onPlay }: LobbyProps) {
           </Button>
         </div>
       </header>
-      <div className="relative grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="relative grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {games.map((game) => (
           <button
             key={game.route}
@@ -97,6 +105,24 @@ export function Lobby({ onPlay }: LobbyProps) {
                     />
                   ))}
                 </span>
+              ) : null}
+              {game.title === "dots" ? (
+                <span className="flex items-center gap-2">
+                  <span className="bg-foreground size-3 rounded-full" />
+                  <span className="bg-primary h-1.5 w-10 rounded-full" />
+                  <span className="bg-foreground size-3 rounded-full" />
+                  <Cat className="text-primary size-10" aria-hidden />
+                </span>
+              ) : null}
+              {game.title === "memory" ? (
+                <>
+                  <span className="bg-primary text-primary-foreground flex size-16 items-center justify-center rounded-2xl">
+                    <Rabbit className="size-8" aria-hidden />
+                  </span>
+                  <span className="bg-card text-foreground flex size-16 items-center justify-center rounded-2xl shadow-sm">
+                    <Cat className="size-8" aria-hidden />
+                  </span>
+                </>
               ) : null}
               {game.title === "hare" ? (
                 <>

@@ -7,7 +7,7 @@ export const en = {
   sound: "Sound",
   theme: "Dark mode",
   lobby: {
-    greeting: "Four little games, one cozy table.",
+    greeting: "Six little games, one cozy table.",
     checkers: "Checkers",
     checkersBlurb: "Hop, jump, and crown a king.",
     mancala: "Mancala",
@@ -16,6 +16,10 @@ export const en = {
     hareBlurb: "One bunny, three pups, and no way back.",
     connect: "Connect 4",
     connectBlurb: "Drop four in a row.",
+    dots: "Dots and Boxes",
+    dotsBlurb: "Draw the line and claim the square.",
+    memory: "Memory",
+    memoryBlurb: "Flip, match, and celebrate.",
     play: "Play",
   },
   common: {
@@ -99,6 +103,29 @@ export const en = {
     win: "{name} lined up four.",
     draw: "The board filled with no four in a row.",
   },
+  dots: {
+    rules: [
+      "The starting side is chosen before the first move. Players take turns drawing one line between two neighboring dots.",
+      "Finish the fourth side of a box and it is yours. You draw again, and one line can close two boxes.",
+      "When every box has an owner, the player with more boxes wins. An equal count is a draw.",
+    ],
+    line: "Draw line {n}",
+    score: "{name}: {n}",
+    win: "{name} closed the most boxes.",
+    draw: "Both sides closed the same number of boxes.",
+  },
+  memory: {
+    rules: [
+      "The starting side is chosen before the first move. Flip two cards.",
+      "If they match, they stay face up, you score a pair, and you play again.",
+      "If they do not match, they turn back over and the other player goes.",
+      "When every pair is found, the player with more pairs wins. An equal count is a draw.",
+    ],
+    card: "Card {n}",
+    score: "{name}: {n}",
+    win: "{name} remembered the most pairs.",
+    draw: "Both sides found the same number of pairs.",
+  },
 };
 
 export type Messages = typeof en;
@@ -110,7 +137,7 @@ export const es: Messages = {
   sound: "Sonido",
   theme: "Modo oscuro",
   lobby: {
-    greeting: "Cuatro juegos pequeños, una mesa acogedora.",
+    greeting: "Seis juegos pequeños, una mesa acogedora.",
     checkers: "Damas",
     checkersBlurb: "Salta, come y corona un rey.",
     mancala: "Mancala",
@@ -119,6 +146,10 @@ export const es: Messages = {
     hareBlurb: "Una liebre, tres cachorros y nadie retrocede.",
     connect: "Conecta 4",
     connectBlurb: "Deja caer cuatro en línea.",
+    dots: "Puntos y cajas",
+    dotsBlurb: "Traza la línea y quédate la caja.",
+    memory: "Memoria",
+    memoryBlurb: "Voltea, empareja y celebra.",
     play: "Jugar",
   },
   common: {
@@ -201,6 +232,29 @@ export const es: Messages = {
     column: "Soltar en la columna {n}",
     win: "{name} alineó cuatro.",
     draw: "El tablero se llenó sin cuatro en línea.",
+  },
+  dots: {
+    rules: [
+      "El bando que empieza se elige antes del primer movimiento. Por turnos, cada jugador traza una línea entre dos puntos vecinos.",
+      "Si cierras el cuarto lado de una caja, es tuya y trazas otra vez. Una línea puede cerrar dos cajas.",
+      "Cuando todas las cajas tienen dueño, gana quien tenga más. Si empatan, hay empate.",
+    ],
+    line: "Trazar la línea {n}",
+    score: "{name}: {n}",
+    win: "{name} cerró más cajas.",
+    draw: "Los dos bandos cerraron las mismas cajas.",
+  },
+  memory: {
+    rules: [
+      "El bando que empieza se elige antes del primer movimiento. Voltea dos cartas.",
+      "Si coinciden, se quedan boca arriba, anotas una pareja y juegas otra vez.",
+      "Si no coinciden, se dan la vuelta y le toca al otro.",
+      "Cuando todas las parejas están descubiertas, gana quien tenga más. Si empatan, hay empate.",
+    ],
+    card: "Carta {n}",
+    score: "{name}: {n}",
+    win: "{name} recordó más parejas.",
+    draw: "Los dos bandos encontraron las mismas parejas.",
   },
 };
 

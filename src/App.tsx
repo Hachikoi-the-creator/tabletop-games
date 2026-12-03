@@ -4,8 +4,10 @@ import { useRoute } from "@/hooks/useRoute";
 import { Lobby } from "@/components/lobby/Lobby";
 import { CheckersGame } from "@/games/checkers/components/CheckersGame";
 import { ConnectGame } from "@/games/connect-four/components/ConnectGame";
+import { DotsGame } from "@/games/dots-and-boxes/components/DotsGame";
 import { HareGame } from "@/games/hare-and-hounds/components/HareGame";
 import { MancalaGame } from "@/games/mancala/components/MancalaGame";
+import { MemoryGame } from "@/games/memory/components/MemoryGame";
 import { useSettings } from "@/store/settingsStore";
 
 export function App() {
@@ -26,5 +28,8 @@ export function App() {
     return <HareGame onMenu={() => navigate("lobby")} />;
   if (route === "connect-four")
     return <ConnectGame onMenu={() => navigate("lobby")} />;
+  if (route === "dots-and-boxes")
+    return <DotsGame onMenu={() => navigate("lobby")} />;
+  if (route === "memory") return <MemoryGame onMenu={() => navigate("lobby")} />;
   return <Lobby onPlay={navigate} />;
 }

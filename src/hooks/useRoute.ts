@@ -1,13 +1,21 @@
 import { useEffect, useState } from "react";
 
 export type Route =
-  "lobby" | "checkers" | "mancala" | "hare-and-hounds" | "connect-four";
+  | "lobby"
+  | "checkers"
+  | "mancala"
+  | "hare-and-hounds"
+  | "connect-four"
+  | "dots-and-boxes"
+  | "memory";
 
 const routes: Route[] = [
   "checkers",
   "mancala",
   "hare-and-hounds",
   "connect-four",
+  "dots-and-boxes",
+  "memory",
 ];
 
 export function readRoute(): Route {
