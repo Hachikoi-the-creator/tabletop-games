@@ -1,45 +1,35 @@
-import { Cat, Crown, Globe, Rabbit, Target } from "lucide-react";
+import { Globe } from "lucide-react";
 import { RoomBadge } from "@/components/online/RoomBadge";
 import { useOnline } from "@/store/onlineStore";
-import { Dart } from "@/games/darts/components/Dart";
-import { useMessages } from "@/i18n";
+import { useMessages, type Messages } from "@/i18n";
 import type { Route } from "@/hooks/useRoute";
 import { useSettings } from "@/store/settingsStore";
 import { Button } from "@/components/ui/Button";
 import { LanguageToggle } from "@/components/ui/LanguageToggle";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import { BunnyFace, HoundFace, RoundFace } from "@/components/game/faces";
+import { GameArt } from "./GameArt";
 
 type LobbyProps = {
   onPlay: (route: Route) => void;
 };
 
-const games: {
-  route: Route;
-  title:
-    | "checkers"
-    | "mancala"
-    | "hare"
-    | "connect"
-    | "dots"
-    | "memory"
-    | "darts";
-  blurb:
-    | "checkersBlurb"
-    | "mancalaBlurb"
-    | "hareBlurb"
-    | "connectBlurb"
-    | "dotsBlurb"
-    | "memoryBlurb"
-    | "dartsBlurb";
-}[] = [
+type LobbyKey = keyof Messages["lobby"];
+
+const games: { route: Exclude<Route, "lobby">; title: LobbyKey; blurb: LobbyKey }[] = [
   { route: "checkers", title: "checkers", blurb: "checkersBlurb" },
+  { route: "chess", title: "chess", blurb: "chessBlurb" },
   { route: "mancala", title: "mancala", blurb: "mancalaBlurb" },
   { route: "hare-and-hounds", title: "hare", blurb: "hareBlurb" },
   { route: "connect-four", title: "connect", blurb: "connectBlurb" },
+  { route: "gomoku", title: "gomoku", blurb: "gomokuBlurb" },
   { route: "dots-and-boxes", title: "dots", blurb: "dotsBlurb" },
+  { route: "snakes-and-ladders", title: "snakes", blurb: "snakesBlurb" },
   { route: "memory", title: "memory", blurb: "memoryBlurb" },
   { route: "darts", title: "darts", blurb: "dartsBlurb" },
+  { route: "go-fish", title: "fish", blurb: "fishBlurb" },
+  { route: "war", title: "war", blurb: "warBlurb" },
+  { route: "slapjack", title: "slapjack", blurb: "slapjackBlurb" },
+  { route: "speed", title: "speed", blurb: "speedBlurb" },
 ];
 
 export function Lobby({ onPlay }: LobbyProps) {
@@ -106,82 +96,7 @@ export function Lobby({ onPlay }: LobbyProps) {
             className="bg-card surface-raised focus-visible:ring-accent flex flex-col gap-4 rounded-3xl p-5 text-left transition-transform hover:-translate-y-1 focus-visible:ring-2 focus-visible:outline-none"
           >
             <div className="flex h-24 items-end gap-2">
-              {game.title === "checkers" ? (
-                <>
-                  <span className="text-primary block size-16">
-                    <RoundFace />
-                  </span>
-                  <span className="text-secondary relative block size-16">
-                    <RoundFace />
-                    <Crown
-                      className="text-accent absolute top-0 left-1/2 size-7 -translate-x-1/2 -translate-y-1"
-                      strokeWidth={2.25}
-                      aria-hidden
-                    />
-                  </span>
-                </>
-              ) : null}
-              {game.title === "mancala" ? (
-                <span className="flex flex-wrap gap-1.5">
-                  {Array.from({ length: 8 }, (_, index) => (
-                    <span
-                      key={index}
-                      className="piece-3d text-accent size-5 rounded-full"
-                    />
-                  ))}
-                </span>
-              ) : null}
-              {game.title === "connect" ? (
-                <span className="flex items-end gap-1.5">
-                  {Array.from({ length: 4 }, (_, index) => (
-                    <span
-                      key={index}
-                      className={`${index % 2 === 0 ? "text-primary" : "text-accent"} disc-3d size-8 rounded-full`}
-                    />
-                  ))}
-                </span>
-              ) : null}
-              {game.title === "dots" ? (
-                <span className="flex items-center gap-2">
-                  <span className="piece-3d text-foreground size-3 rounded-full" />
-                  <span className="bg-primary tile-3d h-1.5 w-10 rounded-full" />
-                  <span className="piece-3d text-foreground size-3 rounded-full" />
-                  <Cat className="text-primary size-10" aria-hidden />
-                </span>
-              ) : null}
-              {game.title === "memory" ? (
-                <>
-                  <span className="bg-primary text-primary-foreground tile-3d flex size-16 items-center justify-center rounded-2xl">
-                    <Rabbit className="size-8" aria-hidden />
-                  </span>
-                  <span className="bg-card text-foreground tile-3d flex size-16 items-center justify-center rounded-2xl">
-                    <Cat className="size-8" aria-hidden />
-                  </span>
-                </>
-              ) : null}
-              {game.title === "darts" ? (
-                <span className="relative block size-20">
-                  <Target
-                    className="text-primary size-20"
-                    strokeWidth={2.25}
-                    aria-hidden
-                  />
-                  <Dart
-                    tone="secondary"
-                    className="absolute top-1/2 left-1/2 h-16 w-3 origin-top -translate-x-1/2 rotate-[-35deg]"
-                  />
-                </span>
-              ) : null}
-              {game.title === "hare" ? (
-                <>
-                  <span className="text-accent block size-16">
-                    <BunnyFace />
-                  </span>
-                  <span className="text-primary block size-16">
-                    <HoundFace mark />
-                  </span>
-                </>
-              ) : null}
+              <GameArt route={game.route} />
             </div>
             <div>
               <h2 className="font-display text-2xl">{t.lobby[game.title]}</h2>

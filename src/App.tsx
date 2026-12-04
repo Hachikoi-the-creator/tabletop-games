@@ -10,6 +10,13 @@ import { DotsGame } from "@/games/dots-and-boxes/components/DotsGame";
 import { HareGame } from "@/games/hare-and-hounds/components/HareGame";
 import { MancalaGame } from "@/games/mancala/components/MancalaGame";
 import { MemoryGame } from "@/games/memory/components/MemoryGame";
+import { GomokuGame } from "@/games/gomoku/components/GomokuGame";
+import { SnakesGame } from "@/games/snakes-and-ladders/components/SnakesGame";
+import { ChessGame } from "@/games/chess/components/ChessGame";
+import { GoFishGame } from "@/games/go-fish/components/GoFishGame";
+import { WarGame } from "@/games/war/components/WarGame";
+import { SlapjackGame } from "@/games/slapjack/components/SlapjackGame";
+import { SpeedGame } from "@/games/speed/components/SpeedGame";
 import { preloadSfx } from "@/lib/sound";
 import {
   onPeerJoined,
@@ -90,6 +97,13 @@ export function App() {
   if (route === "dots-and-boxes") return <DotsGame onMenu={menu} />;
   if (route === "memory") return <MemoryGame onMenu={menu} />;
   if (route === "darts") return <DartsGame onMenu={menu} />;
+  if (route === "gomoku") return <GomokuGame onMenu={menu} />;
+  if (route === "snakes-and-ladders") return <SnakesGame onMenu={menu} />;
+  if (route === "chess") return <ChessGame onMenu={menu} />;
+  if (route === "go-fish") return <GoFishGame onMenu={menu} />;
+  if (route === "war") return <WarGame onMenu={menu} />;
+  if (route === "slapjack") return <SlapjackGame onMenu={menu} />;
+  if (route === "speed") return <SpeedGame onMenu={menu} />;
   if (mode === "choose" || (mode === "online" && code === null))
     return <Home />;
   return <Lobby onPlay={go} />;

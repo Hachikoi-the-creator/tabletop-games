@@ -8,7 +8,14 @@ export type Route =
   | "connect-four"
   | "dots-and-boxes"
   | "memory"
-  | "darts";
+  | "darts"
+  | "gomoku"
+  | "snakes-and-ladders"
+  | "chess"
+  | "go-fish"
+  | "war"
+  | "slapjack"
+  | "speed";
 
 const routes: Route[] = [
   "checkers",
@@ -18,6 +25,13 @@ const routes: Route[] = [
   "dots-and-boxes",
   "memory",
   "darts",
+  "gomoku",
+  "snakes-and-ladders",
+  "chess",
+  "go-fish",
+  "war",
+  "slapjack",
+  "speed",
 ];
 
 export function isRoute(value: unknown): value is Route {

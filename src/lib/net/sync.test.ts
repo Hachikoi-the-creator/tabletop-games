@@ -16,6 +16,21 @@ const { useOnline } = await import("@/store/onlineStore");
 const { useConnect } = await import("@/games/connect-four/store");
 const { applyGamePayload } = await import("./sync");
 const { createConnect } = await import("@/games/connect-four/logic/engine");
+const { useSlapjack } = await import("@/games/slapjack/store");
+const { createSlapjack } = await import("@/games/slapjack/logic/engine");
+
+function slapTable() {
+  return {
+    ...createSlapjack("dark", () => 0),
+    piles: {
+      dark: [{ rank: 2, suit: "clubs" } as const],
+      light: [{ rank: 4, suit: "clubs" } as const],
+    },
+    center: [{ rank: 11, suit: "clubs" } as const],
+    gameId: 0,
+    pendingStart: false,
+  };
+}
 
 function seat(value: 0 | 1 | null) {
   useOnline.setState(
@@ -96,6 +111,42 @@ describe("online sync", () => {
     expect(useConnect.getState().turn).toBe("light");
     expect(useConnect.getState().motion).toBe("drop");
     expect(sent).toHaveLength(1);
+  });
+
+  it("sends a guest's real-time move to the host instead of playing it", () => {
+    useSlapjack.setState(slapTable());
+    seat(1);
+    useSlapjack.getState().slap("light");
+    expect(useSlapjack.getState().center).toHaveLength(1);
+    expect(sent).toEqual([
+      { kind: "request", game: "slapjack", name: "slap", args: ["light"] },
+    ]);
+    useSlapjack.getState().slap("dark");
+    expect(sent).toHaveLength(1);
+  });
+
+  it("has the host apply a guest's request and share the result", () => {
+    useSlapjack.setState(slapTable());
+    seat(0);
+    applyGamePayload({ kind: "request", game: "slapjack", name: "slap", args: ["dark"] });
+    expect(sent).toEqual([]);
+    applyGamePayload({ kind: "request", game: "slapjack", name: "slap", args: ["light"] });
+    expect(useSlapjack.getState().piles.light).toHaveLength(2);
+    expect(useSlapjack.getState().center).toEqual([]);
+    expect(sent[0]).toMatchObject({
+      kind: "action",
+      game: "slapjack",
+      name: "slap",
+      args: ["light"],
+      before: { center: [{ rank: 11, suit: "clubs" }] },
+    });
+  });
+
+  it("ignores requests on the guest's side", () => {
+    useSlapjack.setState(slapTable());
+    seat(1);
+    applyGamePayload({ kind: "request", game: "slapjack", name: "slap", args: ["light"] });
+    expect(useSlapjack.getState().center).toHaveLength(1);
   });
 
   it("ignores payloads that are not game updates", () => {

@@ -33,8 +33,11 @@ type GameShellProps = {
   rules: string[];
   extra?: ReactNode;
   win: { title: string; body: string } | null;
-  /** Set in an online room: who this device plays and whether it may move now. */
-  online?: { you: string; mine: boolean };
+  /**
+   * Set in an online room: who this device plays and whether it may move now.
+   * Leave `mine` out for games where both players act at once.
+   */
+  online?: { you: string; mine?: boolean };
   children: ReactNode;
 };
 
@@ -56,9 +59,10 @@ export function GameShell({
   children,
 }: GameShellProps) {
   const t = useMessages();
-  const waiting = online ? !online.mine : false;
-  const turnDetail = online
-    ? [online.mine ? t.online.yourTurn : t.online.theirTurn, detail]
+  const waiting = online?.mine === false;
+  const turnDetail =
+    online?.mine !== undefined
+      ? [online.mine ? t.online.yourTurn : t.online.theirTurn, detail]
         .filter(Boolean)
         .join(" · ")
     : detail;

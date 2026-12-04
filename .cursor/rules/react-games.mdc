@@ -2,119 +2,176 @@
 alwaysApply: true
 ---
 
-Here’s a ready-to-use `.cursorrules` file (place it in the root of your project). It is tuned for a **Vite + React + TypeScript** tabletop games app and strongly pushes reusable components + good testing practices.
-
-```md
 # Project Context
 
-You are building a cute, immersive browser-based tabletop games webapp (Checkers, Mancala, Hare & Hounds, etc.) using Vite + React + TypeScript + Tailwind CSS.
+A cute, immersive browser tabletop games clubhouse (Checkers, Chess, Mancala, Hare & Hounds, Connect 4, Gomoku, Dots and Boxes, Snakes & Ladders, Memory, Darts, Go Fish, War, Slapjack, Speed) built with Vite + React 19 + TypeScript + Tailwind CSS v4. Every game is for two players, either pass-and-play on one device or online with a friend over WebSockets. There is no computer opponent.
 
 Core principles:
 
-- Clean, maintainable, and reusable code
-- Strong separation of game logic from UI
-- Delightful but performant animations
-- Excellent test coverage for logic and critical UI
+- Pure game logic, fully tested, completely separate from React.
+- Small reusable components; every game looks and behaves like the others.
+- Delightful but cheap animations (transform and opacity only).
+- English and Spanish text for everything the player sees.
+- Every game works online without game-specific networking code.
 
 # Tech Stack
 
-- Vite + React 19 + TypeScript
-- Tailwind CSS
-- Anime.js (optional, for complex sequences only)
-- CSS transitions/keyframes as the primary animation system
-- Zustand for game state
-- React Testing Library + Vitest for tests
-- ESLint + Prettier
+- Vite 8, React 19, TypeScript (strict, `noUncheckedIndexedAccess`-style guards, `erasableSyntaxOnly`)
+- Tailwind CSS v4 (`@utility`, `bg-linear-to-*`, container query units like `cqw`, underscores for spaces in arbitrary values)
+- Zustand 5 for game state
+- Vitest + React Testing Library + `@testing-library/user-event` in jsdom
+- lucide-react icons (including the chess pieces, dice, hands, fish)
+- CSS keyframes and transitions as the main animation tool; anime.js for multi-step piece travel; GSAP (`gsap`, `@gsap/react`) only for complex flights like the darts throw
+- `ws` for the multiplayer server
+- ESLint with the React Compiler hooks rules, Prettier with Tailwind class sorting
 
-# Animation Guidelines
+Never start the dev server. The user always has `npm run dev` running.
 
-- Prefer CSS transitions and keyframes for piece movement, highlights, and idle animations (zero JS cost, GPU-accelerated via transform/opacity).
-- Use Anime.js only for complex sequences (mancala sowing, multi-jumps, character personality hops) when pure CSS becomes cumbersome.
-- If a React declarative API is later needed, use Motion’s lightweight options (`m` + LazyMotion or the WAAPI mini version, ~3–5 kb).
-- All animations must stay on the compositor thread where possible (transform + opacity only).
-- Encapsulate animation helpers in reusable utilities or small components (e.g. `AnimatedPiece`).
-- Keep animations cute and juicy but never block gameplay or cause jank.
+# Folder Structure
 
-# React Best Practices
-
-- Prefer functional components and hooks. Never use class components.
-- Keep components small and focused (single responsibility).
-- Extract custom hooks for complex logic (e.g. useGameMove, useBoardInteraction).
-- Avoid prop drilling. Use Zustand or context when state needs to be shared across distant components.
-- Use TypeScript strictly. No `any`. Prefer interfaces or type aliases for props and game state.
-- Memoize expensive calculations or callbacks with `useMemo` / `useCallback` only when necessary (measure first).
-- Follow the Rules of Hooks strictly.
-- Prefer composition over inheritance.
-- Use early returns to reduce nesting.
-- Handle loading, error, and empty states explicitly.
-
-# Component Architecture & Reusability
-
-- Create reusable, presentational components (e.g. `GamePiece`, `BoardSquare`, `AnimatedPiece`, `TurnIndicator`, `WinModal`).
-- Separate smart (container) components from dumb (presentational) components.
-- All reusable components must live in `src/components/ui/` or `src/components/game/`.
-- Props should be well-typed and documented with JSDoc when non-obvious.
-- Prefer controlled components.
-- Make components accessible (proper roles, keyboard support, aria labels where relevant).
-- Animations should be encapsulated (e.g. a `AnimatedPiece` wrapper that accepts children or a piece type).
-
-# Game Logic
-
-- Game rules and state transitions must be pure functions or pure classes, completely separate from React.
-- Place game engines in `src/games/<game-name>/logic/`.
-- UI components should only call logic functions and render the resulting state.
-- Never put game rules inside components or event handlers.
-
-# File & Folder Structure
 ```
-
 src/
 ├── components/
-│ ├── ui/ # Generic reusable components
-│ └── game/ # Shared game UI (pieces, boards, etc.)
-├── games/
-│ ├── checkers/
-│ ├── mancala/
-│ └── hare-and-hounds/
-│ ├── components/
-│ ├── logic/
-│ └── hooks/
-├── hooks/ # Shared custom hooks
-├── store/ # Zustand stores
-├── lib/ # Utilities
-└── test/ # Test utilities / setup
-
+│   ├── ui/        # Generic: Button, Modal, LanguageToggle, ThemeToggle
+│   ├── game/      # Shared game UI: GameShell, TurnIndicator, WinModal, FirstPlayerDialog,
+│   │              # PlayingCard, CardStack, Die, faces, Shading, cardName
+│   ├── home/      # Home screen: local or online, create or join a room
+│   ├── lobby/     # Lobby grid and GameArt (the little scene on each card)
+│   └── online/    # RoomBadge
+├── games/<game>/
+│   ├── logic/engine.ts (+ engine.test.ts)   # pure rules
+│   ├── store.ts                              # Zustand store + bindOnline
+│   ├── components/<Game>Game.tsx (+ .test.tsx), <Game>Board.tsx, keys.ts
+│   └── hooks/                                # only when the game needs its own
+├── hooks/         # useRoute, useTravel, useDragDrop, useKeys, useAutoDeal
+├── lib/           # cards.ts (deck, shuffle), sound.ts, motion.ts, net/ (protocol, sync, useOnlineSeat)
+├── store/         # settingsStore, onlineStore
+├── i18n/          # messages.ts (en + es), fill(), useMessages()
+└── test/          # setup (jsdom matchMedia reports reduced motion, so travel finishes instantly)
+server/            # RoomHub, attachMultiplayer, standalone server
+public/sounds/     # <kind>-<n>.mp3 samples + CREDITS.txt
 ```
 
-# Testing Requirements
-- Write tests for all pure game logic functions (highest priority).
-- Use React Testing Library for component tests. Focus on user behavior, not implementation details.
-- Test critical user flows (making a move, capturing, winning).
-- Prefer `userEvent` over `fireEvent`.
-- Mock only what is necessary (external APIs, timers, etc.).
-- Aim for high coverage on game logic (>90%). UI coverage should cover happy paths and major edge cases.
-- Co-locate tests next to the file they test (`Component.test.tsx` or `__tests__/` folder).
-- Use Vitest + @testing-library/react.
-- Every new feature or bugfix should include or update relevant tests.
+Route names, store `game` ids, and folder names are the same kebab-case string (for example `snakes-and-ladders`).
 
-# Code Style & Quality
-- Use Prettier defaults + Tailwind class sorting.
-- Prefer named exports.
-- Use absolute imports via `@/` alias.
-- Keep functions small. Extract helpers.
-- Add meaningful comments only for complex game rules or non-obvious decisions.
-- Handle edge cases in game logic explicitly (illegal moves, end conditions, etc.).
+# Adding a New Game: Follow Every Step
 
-# Animation Guidelines
-- Use Framer Motion for piece movement, UI transitions, and micro-interactions.
-- Keep animations performant (prefer transform/opacity).
-- Animations should enhance the cute/immersive feel without blocking gameplay.
-- Encapsulate animation variants in reusable constants or components.
+1. **Logic first** in `src/games/<game>/logic/engine.ts`, with tests.
+2. **Store** in `src/games/<game>/store.ts`, ending with `bindOnline(...)`.
+3. **Board** component, then the **Game** component that wraps it in `GameShell`.
+4. **Text** in both `en` and `es` in `src/i18n/messages.ts`: a lobby title and blurb, plus a game section with `rules: string[]`, aria labels, and win and draw messages.
+5. **Route** in `src/hooks/useRoute.ts` (the type and the `routes` list), plus a line in `src/App.tsx`.
+6. **Lobby card**: add an entry to `games` in `Lobby.tsx` and a `case` in `GameArt.tsx`. Update the count in the `lobby.greeting` text.
+7. **Sounds**: reuse kinds in `src/lib/sound.ts`, or add samples (see Sound).
+8. **Tests**: engine tests plus a `<Game>Game.test.tsx` covering a move, a turn change, and a win.
+9. Run `npx tsc -b`, `npx eslint .`, and `npx vitest run`. All must pass with zero warnings.
 
-# When Generating Code
-- Always suggest or include corresponding tests for logic.
-- Prefer creating small, reusable components over large monolithic ones.
-- Follow the folder structure above.
-- Make the code production-ready (proper typing, error handling, accessibility basics).
-- When implementing a new game, start with the pure logic + tests, then build the UI on top.
+# Game Logic (`logic/engine.ts`)
+
+- Pure functions only: no React, no Zustand, no sounds, no `Math.random` unless it is injected (`random: Random = Math.random`).
+- Players are `"dark" | "light"` (Berry and Pebble), except Hare & Hounds (`"hounds" | "hare"`).
+- Export `createX(first?, random?)`, the move functions, `opponent()`, and helpers the UI needs (legal moves, labels).
+- Every move function returns the **same state object** when the move is illegal or the game is over. Stores and the sync layer rely on `next === current` meaning "nothing happened".
+- Handle every end condition explicitly (win, draw, stalemate, out of cards, round limits for games that can run forever, like War's `MAX_ROUNDS`).
+- Undo: either keep small `past` snapshots or keep a move list and replay or remove the last move (Gomoku, Chess). Keep state compact, because the whole state is sent over the network on every move.
+- Counters such as `beat`, `asks`, `rollId`, and `stalls` let the UI notice new events and replay animations.
+- Shared playing-card logic lives in `src/lib/cards.ts`: `Card`, `createDeck`, `shuffle`, `shuffledDeck`, `cardId`, `isRed`, `rankLabel`, `highValue`, `adjacentRanks`. Rank 1 is the ace and 11–13 are the face cards.
+- Comment only complex rules or non-obvious decisions.
+
+# Store (`store.ts`)
+
+- `create<GameStore>((set, get) => ({ ...createX(), gameId: 0, pendingStart: true, ...actions }))`.
+- Actions call the engine, bail out when `next === current`, `set(next)`, then play sounds with delays that match the animation.
+- Standard actions are `play` (or a game-specific verb), `undo`, `newGame: () => set({ pendingStart: true })`, and `begin(player)`, which builds a fresh state and bumps `gameId`.
+- Randomness belongs at the edge. A random action picks the value, then calls a synced action with it as an argument (`roll: () => get().move(rollFrom(Math.random()))`). Shuffling and dealing happen in `begin`, which is a snapshot action.
+- Follow-up steps that only finish an earlier move (Memory's `resolve`, War's `collect`, Speed's `stall`) stay unsynced. They must be deterministic and return the same state when there is nothing to do, because both devices run them on their own timers.
+- View-only settings (`flipped`, `auto`) go in `local`.
+- Export the sides constant: `export const X_SIDES = ["dark", "light"] as const;` Seat 0, the room host, plays `sides[0]`.
+
+# Online Multiplayer (`src/lib/net/sync.ts`)
+
+Every store ends with `bindOnline`:
+
+```ts
+bindOnline({
+  game: "connect-four",   // same as the route
+  store: useConnect,
+  sides: CONNECT_SIDES,
+  turn: (state) => state.turn,
+  actions: ["play", "undo", "newGame"],   // replayed on the other device from the same `before` state
+  gated: ["play"],                       // only the player whose turn it is
+  snapshots: ["begin"],                  // random results; host only; the resulting state is sent
+  local: ["flipped"],                    // never synced
+});
 ```
+
+- Turn-based games use `turn` + `gated`.
+- Real-time games (War, Slapjack, Speed) use `actors` (the action's first argument is the acting side, and each device may only act for its own side) and `hostAuthority: true`. The guest sends requests and the host applies them in one order.
+- Games with no choice of starter call `useAutoDeal(pendingStart, begin)`. Games with a starter use `FirstPlayerDialog`, which shows "host is choosing" to the guest.
+- In components, `const { mySide } = useOnlineSeat(X_SIDES)` gives this device's side, or `null` when playing locally.
+- Pass `online={mySide ? { you: names[mySide], mine: turn === mySide } : undefined}` to `GameShell`. Leave out `mine` for real-time games, so the board is never locked.
+- Hidden information: online, show only `mySide`'s cards. In local pass-and-play, cover the hand with a "Pass the device to X" screen until that player reveals it (Go Fish).
+- Never write game-specific networking code. Extend `sync.ts` (and its tests) if a new pattern is needed.
+
+# Components
+
+- Functional components and hooks only. Named exports. `@/` imports. Never `import React from "react"`. Use `import type { ReactNode } from "react"` for types.
+- In `.ts` files use `type`, never `interface`.
+- Each game has `<Game>Game.tsx` (reads the store, builds names and win text, renders `GameShell` + `FirstPlayerDialog`) and `<Game>Board.tsx` (the interactive table). Split out smaller pieces when a file grows (`ChessPiece`, `Token`, `Stakes`, `Hand`).
+- `GameShell` provides the header, Undo, New game, optional Flip, Rules, the room badge, the `TurnIndicator`, and the `WinModal`. Pass `busy` while waiting for the start or an animation. Pass `canUndo={false}` and a no-op `onUndo` for games without undo.
+- `GameShell` renders the `rules` array as a numbered list. Use `fill()` when a rule has a number in it.
+- Only constants that are shared go in separate files, such as `components/keys.ts` for keyboard maps, because component files must export only components (React Fast Refresh).
+- Single-key shortcuts use `useKeys({ a: () => ... })`. For two players on one keyboard, give each side its own keys and show them in the turn detail.
+- The React Compiler lint rules are on. Do not read refs during render. Keep `performance.now()` and other impure calls in effects and handlers. Use the `useTravel` pattern (refs updated in `useLayoutEffect`) for animations triggered by state.
+- Accessibility: every interactive square, card, and pile is a `<button>` with an `aria-label` from i18n. Boards use `role="grid"`/`"gridcell"` or `role="group"`. Purely decorative SVG and cards get `aria-hidden`. Live status uses `aria-live="polite"`.
+
+# Visual Style
+
+- Never hard-code colors. Use only theme tokens: `background`, `foreground`, `card`, `muted`, `muted-foreground`, `primary`, `secondary`, `accent`, `border`, and their `-foreground` pairs. For shading, use the `--shine` and `--shade` CSS variables with `color-mix`.
+- Berry is `text-primary` and Pebble is `text-secondary` (or `text-accent` on a secondary board). Turn tone is `primary` for dark and `secondary` for light.
+- Give everything volume with the shared utilities in `src/index.css`:
+  - `surface-raised` for boards and trays (usually `bg-secondary`, `bg-accent`, or `bg-card`, with `rounded-[1.75rem]`–`rounded-[2rem]`)
+  - `hole-3d` for wells, pits, and the sunken play field
+  - `piece-3d` for round glossy pieces, `disc-3d` for flat counters (both tinted with `text-*`)
+  - `tile-3d` for cards, tiles, badges, and buttons
+- Reuse the shared pieces: `RoundFace`/`BunnyFace`/`HoundFace`, `ChessPiece` (lucide icon filled with `currentColor` and a shaded stroke), `PlayingCard`/`CardStack`/`CardBack` for every card game, and `Die`.
+- Card faces scale with container query units (`text-[22cqw]`). Size cards with width classes only (`w-16 sm:w-20`); they keep a 5:7 shape.
+- Boards fit the screen with `max-w-[min(36rem,calc(100dvh_-_16rem))]`-style limits. If fluid sizing is too hard, use three fixed tiers (phone, `md:` tablet, `lg:` desktop).
+- Side panels (die, move list, scores) sit under the board on small screens and beside it at `lg:`.
+
+# Animation
+
+- CSS first: keyframes in `src/index.css`, used as `animate-*` classes: `pop`, `shake`, `breathe`, `bounce-soft`, `pulse-target`, `pulse-dot`, `drop-disc`, `cheer`, `card-in`, `card-flip`, `tumble`, `slap`, `place-stone`, `quiver`, and others.
+- Animate only `transform` and `opacity` (and `translate`).
+- Replay an animation by changing the React `key` (a card id, a counter like `rollId` or `beat`).
+- `PlayingCard` takes `motion="deal"` with `from={{ x, y, r }}` (CSS lengths) to slide in from a hand, deck, or rival, or `motion="flip"` to turn face up.
+- Pieces that move between squares keep a stable key. Either slide them with a CSS `transform` transition (Chess pieces positioned with `translate(col*100%, row*100%)`), or use `useTravel` + anime.js for multi-step hops (`hopElement` in `lib/motion.ts`, the Snakes & Ladders token walk).
+- Respect `prefers-reduced-motion`. The global CSS rule shortens animations, and `useTravel` skips JS travel.
+- Animations never block input longer than needed. Lock with a store flag (`locked`) and release it in the animation's finish callback.
+
+# Sound (`src/lib/sound.ts`)
+
+- Call `playSfx(kind, { delay, volume })` from store actions, never from components. Line delays up with the animation (for example a place sound when the piece lands).
+- Samples are Kenney CC0 packs (Casino, Impact, Interface, Music Jingles), trimmed, loudness-normalized, mono MP3 at `public/sounds/<kind>-<n>.mp3`. Register the count in `SAMPLES`, add a synth fallback branch, and list new sources in `public/sounds/CREDITS.txt`. Only download from royalty-free (CC0) sources.
+- Existing kinds: place, capture, drop, seed, hop, line, box, flip, match, mismatch, thunk, bonus, bust, turn, win, draw, deal, card, shuffle, slap, dice, climb, slide, stone, wood, check, plus the synthesized `throw`.
+
+# Text (`src/i18n/messages.ts`)
+
+- `en` defines the shape (`Messages = typeof en`) and `es` must match it. Every new key goes in both.
+- Use `{name}`-style placeholders with `fill()`. Use `t.players.berry`/`pebble` for names. Use `cardName(t, card)` and `rankName(t, rank, plural)` for cards.
+- Rules are 3–4 plain sentences in order: setup and who starts, what a turn is, special moves, how to win or draw.
+
+# Testing
+
+- Engine tests are the highest priority (>90% coverage of rules): setup, legal and illegal moves, every special rule, every end condition, undo. Build test positions with small helpers (`table(...)`, `custom(...)`).
+- Component tests use `userEvent` and query by role and accessible name, like a player would: "Pebble pawn on e2", then "Move to e4".
+- In each test, reset the store with `useX.setState({ ...createX(), gameId: 0, pendingStart: false })` and set `useSettings.setState({ locale: "en", sfx: false, theme: "light" })`.
+- Use fake timers (`vi.useFakeTimers({ shouldAdvanceTime: true })` with `userEvent.setup({ advanceTimers: vi.advanceTimersByTime })`) for timed follow-ups. Stub `Math.random` with `vi.spyOn` for dice.
+- Multiplayer behavior is tested in `src/lib/net/sync.test.ts` (with `sendToPeer` mocked) and `server/rooms.test.ts`. Never test against the running dev server.
+- Co-locate tests next to the file they test. Every feature or fix comes with tests.
+
+# Code Style
+
+- Prettier defaults + Tailwind class sorting. Don't hand-fix indentation; Prettier handles it.
+- Small functions, early returns, explicit edge cases, no `any`.
+- Comments only for constraints the code can't show (rule details, why a step is deterministic, why state is compact).

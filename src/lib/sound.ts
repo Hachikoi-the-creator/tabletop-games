@@ -18,6 +18,16 @@ const SAMPLES = {
   turn: 1,
   win: 1,
   draw: 1,
+  deal: 3,
+  card: 3,
+  shuffle: 1,
+  slap: 3,
+  dice: 3,
+  climb: 1,
+  slide: 1,
+  stone: 3,
+  wood: 3,
+  check: 1,
 } as const;
 
 type SampleKind = keyof typeof SAMPLES;
@@ -38,9 +48,23 @@ const LEVELS: Partial<Record<SfxKind, number>> = {
   turn: 0.6,
   win: 0.8,
   draw: 0.8,
+  shuffle: 0.7,
+  deal: 0.8,
+  climb: 0.75,
+  slide: 0.75,
+  check: 0.7,
 };
 
-const STEADY_PITCH: SfxKind[] = ["win", "draw", "match", "bust", "bonus"];
+const STEADY_PITCH: SfxKind[] = [
+  "win",
+  "draw",
+  "match",
+  "bust",
+  "bonus",
+  "climb",
+  "slide",
+  "check",
+];
 
 let audio: AudioContext | null = null;
 let loading: Promise<void> | null = null;
@@ -154,7 +178,21 @@ function synth(ctx: AudioContext, kind: SampleKind, delay: number) {
     blip(ctx, 420, 0.16, delay + 0.08, 0.04);
     return;
   }
-  if (kind === "thunk" || kind === "bust") {
+  if (kind === "climb" || kind === "slide") {
+    const [low, high] = kind === "climb" ? [392, 784] : [784, 392];
+    blip(ctx, low, 0.12, delay, 0.04);
+    blip(ctx, (low + high) / 2, 0.12, delay + 0.09, 0.04);
+    blip(ctx, high, 0.16, delay + 0.18, 0.04);
+    return;
+  }
+  if (
+    kind === "thunk" ||
+    kind === "bust" ||
+    kind === "slap" ||
+    kind === "dice" ||
+    kind === "wood" ||
+    kind === "stone"
+  ) {
     blip(ctx, 150, 0.09, delay, 0.07);
     blip(ctx, 95, 0.12, delay + 0.01, 0.05);
     return;
