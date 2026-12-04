@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { PointerEvent as ReactPointerEvent, RefObject } from "react";
-import { Circle, Crown } from "lucide-react";
+import { Circle } from "lucide-react";
 import { fill, useMessages } from "@/i18n";
 import { hopElement } from "@/lib/motion";
-import { RoundFace } from "@/components/game/faces";
+import { CheckerDisc } from "./CheckerDisc";
 import { useDragDrop, type DragPoint } from "@/hooks/useDragDrop";
 import { useTravel } from "@/hooks/useTravel";
 import { getLegalMoves, squareName, type Piece } from "../logic/engine";
@@ -73,19 +73,8 @@ function CheckerPiece({
       onPointerCancel={onPointerCancel}
     >
       <div ref={ref} className="size-full">
-        <div
-          className={`size-full ${selected ? "animate-bounce-soft" : "animate-breathe"}`}
-        >
-          <span className="relative block size-full">
-            <RoundFace className="size-full" />
-            {piece.kind === "king" ? (
-              <Crown
-                className="text-accent absolute top-0 left-1/2 size-[46%] -translate-x-1/2 -translate-y-[18%]"
-                strokeWidth={2.25}
-                aria-hidden
-              />
-            ) : null}
-          </span>
+        <div className={`size-full ${selected ? "animate-bounce-soft" : ""}`}>
+          <CheckerDisc king={piece.kind === "king"} className="size-full" />
         </div>
       </div>
     </button>
@@ -253,16 +242,7 @@ export function CheckersBoard() {
                 transform: "translate(-50%, -50%)",
               }}
             >
-              <span className="relative block size-full">
-                <RoundFace className="size-full" />
-                {dragged.kind === "king" ? (
-                  <Crown
-                    className="text-accent absolute top-0 left-1/2 size-[46%] -translate-x-1/2 -translate-y-[18%]"
-                    strokeWidth={2.25}
-                    aria-hidden
-                  />
-                ) : null}
-              </span>
+              <CheckerDisc king={dragged.kind === "king"} className="size-full" />
             </div>,
             document.body,
           )

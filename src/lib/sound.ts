@@ -28,6 +28,7 @@ const SAMPLES = {
   stone: 3,
   wood: 3,
   check: 1,
+  pencil: 3,
 } as const;
 
 type SampleKind = keyof typeof SAMPLES;
@@ -53,6 +54,7 @@ const LEVELS: Partial<Record<SfxKind, number>> = {
   climb: 0.75,
   slide: 0.75,
   check: 0.7,
+  pencil: 0.9,
 };
 
 const STEADY_PITCH: SfxKind[] = [
@@ -161,7 +163,38 @@ function whoosh(ctx: AudioContext, delay: number, volume: number) {
   source.stop(start + duration + 0.02);
 }
 
+/** High, grainy noise with a wavering level, like a pencil dragged across paper. */
+function scratch(ctx: AudioContext, delay: number) {
+  const duration = 0.32;
+  const noise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate);
+  const data = noise.getChannelData(0);
+  for (let index = 0; index < data.length; index += 1) {
+    data[index] = (Math.random() * 2 - 1) * (Math.random() < 0.3 ? 1 : 0.35);
+  }
+  const source = ctx.createBufferSource();
+  source.buffer = noise;
+  const filter = ctx.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.frequency.value = 4200;
+  filter.Q.value = 0.8;
+  const gain = ctx.createGain();
+  source.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+  const start = ctx.currentTime + delay;
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(0.12, start + 0.03);
+  gain.gain.exponentialRampToValueAtTime(0.07, start + duration * 0.6);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  source.start(start);
+  source.stop(start + duration + 0.02);
+}
+
 function synth(ctx: AudioContext, kind: SampleKind, delay: number) {
+  if (kind === "pencil") {
+    scratch(ctx, delay);
+    return;
+  }
   if (kind === "win" || kind === "draw") {
     blip(ctx, 523, 0.14, delay, 0.05);
     blip(ctx, 659, 0.14, delay + 0.12, 0.05);

@@ -23,6 +23,14 @@ type ConnectStore = ConnectState & {
 
 export const CONNECT_SIDES = ["dark", "light"] as const;
 
+/** How long a disc takes to fall into `row`, in seconds. Farther falls take longer, like real gravity. */
+export function dropSeconds(row: number) {
+  return 0.1 + 0.2 * Math.sqrt(row + 1);
+}
+
+/** Share of the fall animation at which the disc first hits the bottom. */
+const DROP_LANDING = 0.72;
+
 export const useConnect = create<ConnectStore>((set, get) => ({
   ...createConnect(),
   locked: false,
@@ -35,9 +43,10 @@ export const useConnect = create<ConnectStore>((set, get) => ({
     const next = dropDisc(current, column);
     if (next === current) return;
     set({ ...next, motion: "drop" });
-    playSfx("drop", { delay: 0.3 });
-    if (next.winner) playSfx("win", { delay: 0.5 });
-    else if (next.draw) playSfx("draw", { delay: 0.5 });
+    const fall = dropSeconds(next.last?.row ?? 0);
+    playSfx("drop", { delay: fall * DROP_LANDING });
+    if (next.winner) playSfx("win", { delay: fall + 0.15 });
+    else if (next.draw) playSfx("draw", { delay: fall + 0.15 });
   },
   undo: () => {
     const current = get();

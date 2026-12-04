@@ -12,7 +12,15 @@ import {
 } from "./logic/engine";
 
 /** Timing shared by the board animation and the sounds that follow it, in seconds. */
-export const SNAKES_TIMING = { tumble: 0.6, step: 0.2, slide: 0.6 } as const;
+export const SNAKES_TIMING = { step: 0.2, slide: 0.6 } as const;
+
+/** Shares of the throw at which the die hits the table. */
+export const DIE_BOUNCES = [0.3, 0.52, 0.68, 0.8, 0.89] as const;
+
+/** Every throw lasts between two and three seconds. */
+export function throwSeconds(random: number) {
+  return 2 + Math.min(Math.max(random, 0), 1);
+}
 
 type SnakesStore = SnakesState & {
   gameId: number;
@@ -20,9 +28,11 @@ type SnakesStore = SnakesState & {
   locked: boolean;
   /** Goes up on every roll so the die tumbles on both screens. */
   rollId: number;
-  /** Picks a random face, then moves by it. The face is passed on so both players see the same roll. */
+  /** How long the latest throw lasts, in seconds. */
+  tumble: number;
+  /** Picks a random face and throw length, then moves. Both are passed on so both players see the same roll. */
   roll: () => void;
-  move: (value: number) => void;
+  move: (value: number, seconds?: number) => void;
   unlock: () => void;
   undo: () => void;
   newGame: () => void;
@@ -37,16 +47,20 @@ export const useSnakes = create<SnakesStore>((set, get) => ({
   pendingStart: true,
   locked: false,
   rollId: 0,
-  roll: () => get().move(rollFrom(Math.random())),
-  move: (value) => {
+  tumble: throwSeconds(0.5),
+  roll: () => get().move(rollFrom(Math.random()), throwSeconds(Math.random())),
+  move: (value, seconds = throwSeconds(0.5)) => {
     const current = get();
     if (current.locked || current.pendingStart) return;
     const next = moveToken(current, value);
     if (next === current || !next.last) return;
-    set({ ...next, locked: true, rollId: current.rollId + 1 });
-    const { tumble, step } = SNAKES_TIMING;
+    const tumble = throwSeconds(seconds - 2);
+    set({ ...next, locked: true, rollId: current.rollId + 1, tumble });
+    const { step } = SNAKES_TIMING;
     const arrive = tumble + next.last.path.length * step;
-    playSfx("dice");
+    DIE_BOUNCES.forEach((at, index) =>
+      playSfx("dice", { delay: at * tumble - 0.03, volume: 1 - index * 0.17 }),
+    );
     next.last.path.forEach((_, index) =>
       playSfx("hop", { delay: tumble + (index + 1) * step - 0.05, volume: 0.45 }),
     );

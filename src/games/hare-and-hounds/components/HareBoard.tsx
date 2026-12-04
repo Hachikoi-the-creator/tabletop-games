@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type {
   PointerEvent as ReactPointerEvent,
@@ -8,7 +8,7 @@ import type {
 import { Footprints } from "lucide-react";
 import { fill, useMessages } from "@/i18n";
 import { hopElement, type Personality } from "@/lib/motion";
-import { BunnyFace, HoundFace } from "@/components/game/faces";
+import { Hare, Hound } from "./Animals";
 import { useDragDrop, type DragPoint } from "@/hooks/useDragDrop";
 import { useTravel } from "@/hooks/useTravel";
 import {
@@ -26,7 +26,6 @@ function Animal({
   personality,
   label,
   selected,
-  tone,
   shape,
   skipRef,
   onSelect,
@@ -41,7 +40,6 @@ function Animal({
   personality: Personality;
   label: string;
   selected: boolean;
-  tone: string;
   shape: string;
   skipRef: RefObject<boolean>;
   onSelect: () => void;
@@ -73,13 +71,13 @@ function Animal({
 
   return (
     <div
-      className={`pointer-events-none absolute top-1/2 left-1/2 z-20 -translate-x-1/2 -translate-y-1/2 ${shape}`}
+      className={`pointer-events-none absolute top-1/2 left-1/2 z-20 -translate-x-1/2 -translate-y-[64%] ${shape}`}
     >
       <button
         type="button"
         aria-label={label}
         aria-pressed={selected}
-        className={`focus-visible:ring-accent pointer-events-auto size-full touch-none focus-visible:ring-2 focus-visible:outline-none ${tone} ${selected ? "ring-accent animate-bounce-soft ring-2" : "animate-breathe"}`}
+        className={`focus-visible:ring-accent pointer-events-auto size-full touch-none rounded-full focus-visible:ring-2 focus-visible:outline-none ${selected ? "ring-accent animate-bounce-soft ring-2" : "animate-breathe"}`}
         onPointerDown={(event) => {
           onSelect();
           onPointerDown(event);
@@ -153,54 +151,10 @@ export function HareBoard() {
 
   return (
     <div
-      className="bg-muted surface-raised @container relative aspect-[5/3] w-full rounded-[2rem]"
+      className="bg-secondary surface-raised @container relative aspect-[5/3] w-full overflow-hidden rounded-[2rem]"
       data-hare-board
     >
-      <svg
-        viewBox="0 0 800 480"
-        className="pointer-events-none absolute inset-0 h-full w-full"
-        aria-hidden
-      >
-        <ellipse
-          cx="140"
-          cy="400"
-          rx="70"
-          ry="28"
-          className="fill-secondary/30"
-        />
-        <ellipse
-          cx="620"
-          cy="90"
-          rx="80"
-          ry="30"
-          className="fill-secondary/25"
-        />
-        {EDGES.map(([from, to]) => (
-          <line
-            key={`shine-${from}-${to}`}
-            x1={NODES[from]?.x}
-            y1={NODES[from]?.y}
-            x2={NODES[to]?.x}
-            y2={NODES[to]?.y}
-            transform="translate(0 3)"
-            style={{ stroke: "var(--shine)", strokeOpacity: 0.45 }}
-            strokeWidth="10"
-            strokeLinecap="round"
-          />
-        ))}
-        {EDGES.map(([from, to]) => (
-          <line
-            key={`${from}-${to}`}
-            x1={NODES[from]?.x}
-            y1={NODES[from]?.y}
-            x2={NODES[to]?.x}
-            y2={NODES[to]?.y}
-            className="stroke-foreground/35"
-            strokeWidth="10"
-            strokeLinecap="round"
-          />
-        ))}
-      </svg>
+      <Field />
       {NODES.map((node) => {
         const hound = hounds.find((item) => item.node === node.id);
         const hareHere = hare === node.id;
@@ -215,7 +169,6 @@ export function HareBoard() {
               top: `${(node.y / 480) * 100}%`,
             }}
           >
-            <span className="bg-card hole-3d pointer-events-none absolute size-7 -translate-x-1/2 -translate-y-1/2 rounded-full text-[0.8rem]" />
             {destination ? (
               <button
                 type="button"
@@ -247,14 +200,13 @@ export function HareBoard() {
                   n: hound.node + 1,
                 })}
                 selected={selected === hound.id}
-                tone="text-primary"
-                shape="size-[18cqw]"
+                shape="size-[17cqw]"
                 skipRef={skipRef}
                 onSelect={() => choose(hound.id)}
                 onSettled={unlock}
                 {...bind}
               >
-                <HoundFace mark={hound.id !== "h1"} className="size-full" />
+                <Hound variant={Number(hound.id.slice(1))} className="size-full" />
               </Animal>
             ) : null}
             {hareHere ? (
@@ -266,14 +218,13 @@ export function HareBoard() {
                   n: hare + 1,
                 })}
                 selected={selected === "hare"}
-                tone="text-accent"
-                shape="aspect-[80/88] w-[18cqw]"
+                shape="size-[17cqw]"
                 skipRef={skipRef}
                 onSelect={() => choose("hare")}
                 onSettled={unlock}
                 {...bind}
               >
-                <BunnyFace className="size-full" />
+                <Hare className="size-full" />
               </Animal>
             ) : null}
           </div>
@@ -289,12 +240,111 @@ export function HareBoard() {
                 transform: "translate(-50%, -50%)",
               }}
             >
-              {selected === "hare" ? <BunnyFace /> : <HoundFace mark />}
+              {selected === "hare" ? <Hare /> : <Hound />}
             </div>,
             document.body,
           )
         : null}
     </div>
+  );
+}
+
+const SOIL = {
+  lip: "color-mix(in oklab, color-mix(in oklab, var(--color-accent) 45%, var(--shine)) 55%, var(--color-secondary))",
+  wall: "color-mix(in oklab, var(--color-accent) 22%, var(--shade))",
+  floor: "color-mix(in oklab, var(--color-accent) 42%, var(--shade))",
+  grit: "color-mix(in oklab, var(--color-accent) 60%, var(--shade))",
+};
+
+/** Deterministic scatter so the grass looks the same on every render and both screens. */
+function scatter(count: number) {
+  let seed = 7;
+  const next = () => {
+    seed = (seed * 9301 + 49297) % 233280;
+    return seed / 233280;
+  };
+  return Array.from({ length: count }, () => ({ x: next() * 800, y: next() * 480, s: 0.7 + next() * 0.7 }));
+}
+
+const TUFTS = scatter(70);
+
+function Trench({ from, to, stroke, width, dy = 0, dash }: { from: number; to: number; stroke: string; width: number; dy?: number; dash?: string }) {
+  const a = NODES[from];
+  const b = NODES[to];
+  if (!a || !b) return null;
+  return (
+    <line
+      x1={a.x}
+      y1={a.y + dy}
+      x2={b.x}
+      y2={b.y + dy}
+      style={{ stroke }}
+      strokeWidth={width}
+      strokeLinecap="round"
+      strokeDasharray={dash}
+    />
+  );
+}
+
+/** A meadow with the paths dug into it as trenches and a burrow at every point. */
+function Field() {
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  return (
+    <svg viewBox="0 0 800 480" className="pointer-events-none absolute inset-0 h-full w-full" preserveAspectRatio="none" aria-hidden>
+      <defs>
+        <filter id={`${id}-rough`} x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" />
+          <feDisplacementMap in="SourceGraphic" scale="9" />
+        </filter>
+        <filter id={`${id}-grain`}>
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="5" />
+          <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.4 1.1" />
+          <feComposite in2="SourceGraphic" operator="in" />
+        </filter>
+        <radialGradient id={`${id}-burrow`} cx="0.5" cy="0.42" r="0.55">
+          <stop offset="0" style={{ stopColor: "var(--shade)", stopOpacity: 0.95 }} />
+          <stop offset="0.6" style={{ stopColor: SOIL.wall }} />
+          <stop offset="1" style={{ stopColor: SOIL.floor }} />
+        </radialGradient>
+        <radialGradient id={`${id}-light`} cx="0.3" cy="0.1" r="1">
+          <stop offset="0" style={{ stopColor: "var(--shine)", stopOpacity: 0.22 }} />
+          <stop offset="1" style={{ stopColor: "var(--shade)", stopOpacity: 0.2 }} />
+        </radialGradient>
+      </defs>
+      <rect width="800" height="480" fill={`url(#${id}-light)`} />
+      <rect width="800" height="480" style={{ fill: "var(--shade)" }} opacity={0.14} filter={`url(#${id}-grain)`} />
+      <g strokeLinecap="round" fill="none">
+        {TUFTS.map((tuft, index) => (
+          <g key={index} transform={`translate(${tuft.x} ${tuft.y}) scale(${tuft.s})`} style={{ stroke: index % 3 ? "color-mix(in oklab, var(--color-secondary), var(--shade) 30%)" : "color-mix(in oklab, var(--color-secondary), var(--shine) 30%)" }} strokeWidth={2}>
+            <path d="M0 0C-1 -5 -4 -8 -6 -10" />
+            <path d="M0 0C0 -6 1 -10 2 -13" />
+            <path d="M0 0C2 -4 5 -6 7 -7" />
+          </g>
+        ))}
+      </g>
+      <g filter={`url(#${id}-rough)`}>
+        {EDGES.map(([from, to]) => (
+          <Trench key={`lip-${from}-${to}`} from={from} to={to} stroke={SOIL.lip} width={38} dy={3} />
+        ))}
+        {EDGES.map(([from, to]) => (
+          <Trench key={`wall-${from}-${to}`} from={from} to={to} stroke={SOIL.wall} width={32} />
+        ))}
+        {EDGES.map(([from, to]) => (
+          <Trench key={`floor-${from}-${to}`} from={from} to={to} stroke={SOIL.floor} width={20} dy={4} />
+        ))}
+        {EDGES.map(([from, to]) => (
+          <Trench key={`grit-${from}-${to}`} from={from} to={to} stroke={SOIL.grit} width={3} dy={6} dash="1 9" />
+        ))}
+        {NODES.map((node) => (
+          <g key={node.id}>
+            <ellipse cx={node.x} cy={node.y + 3} rx={34} ry={28} style={{ fill: SOIL.lip }} />
+            <ellipse cx={node.x} cy={node.y} rx={31} ry={25} style={{ fill: SOIL.wall }} />
+            <ellipse cx={node.x} cy={node.y + 2} rx={22} ry={16} fill={`url(#${id}-burrow)`} />
+          </g>
+        ))}
+      </g>
+      <rect width="800" height="480" style={{ fill: SOIL.wall }} opacity={0.18} filter={`url(#${id}-grain)`} />
+    </svg>
   );
 }
 

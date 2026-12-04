@@ -32,8 +32,11 @@ export const useDots = create<DotsStore>((set, get) => ({
     const next = drawLine(current, edge);
     if (next === current) return;
     set(next);
-    playSfx("line");
-    if ((next.last?.claimed.length ?? 0) > 0) playSfx("box", { delay: 0.2 });
+    playSfx("pencil");
+    if ((next.last?.claimed.length ?? 0) > 0) {
+      playSfx("pencil", { delay: 0.22, volume: 0.55 });
+      playSfx("box", { delay: 0.3 });
+    }
     if (next.winner) playSfx("win", { delay: 0.45 });
     else if (next.draw) playSfx("draw", { delay: 0.45 });
   },

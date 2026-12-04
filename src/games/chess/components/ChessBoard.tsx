@@ -129,7 +129,7 @@ export function ChessBoard({ flipped }: ChessBoardProps) {
             piece ? (
               <span
                 key={id}
-                className="absolute top-0 left-0 size-[12.5%] p-[9%] transition-transform duration-300 ease-[cubic-bezier(0.3,0.8,0.3,1)]"
+                className="absolute top-0 left-0 size-[12.5%] transition-transform duration-300 ease-[cubic-bezier(0.3,0.8,0.3,1)]"
                 style={{ transform: `translate(${view(col) * 100}%, ${view(row) * 100}%)` }}
               >
                 <span className="block size-full p-[9%]">

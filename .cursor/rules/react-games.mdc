@@ -84,6 +84,7 @@ Route names, store `game` ids, and folder names are the same kebab-case string (
 - `create<GameStore>((set, get) => ({ ...createX(), gameId: 0, pendingStart: true, ...actions }))`.
 - Actions call the engine, bail out when `next === current`, `set(next)`, then play sounds with delays that match the animation.
 - Standard actions are `play` (or a game-specific verb), `undo`, `newGame: () => set({ pendingStart: true })`, and `begin(player)`, which builds a fresh state and bumps `gameId`.
+- Animation lengths that are random (the 2–3 second die throw) are picked at the edge too and passed as an action argument, so both devices animate the same way.
 - Randomness belongs at the edge. A random action picks the value, then calls a synced action with it as an argument (`roll: () => get().move(rollFrom(Math.random()))`). Shuffling and dealing happen in `begin`, which is a snapshot action.
 - Follow-up steps that only finish an earlier move (Memory's `resolve`, War's `collect`, Speed's `stall`) stay unsynced. They must be deterministic and return the same state when there is nothing to do, because both devices run them on their own timers.
 - View-only settings (`flipped`, `auto`) go in `local`.
@@ -135,7 +136,9 @@ bindOnline({
   - `hole-3d` for wells, pits, and the sunken play field
   - `piece-3d` for round glossy pieces, `disc-3d` for flat counters (both tinted with `text-*`)
   - `tile-3d` for cards, tiles, badges, and buttons
-- Reuse the shared pieces: `RoundFace`/`BunnyFace`/`HoundFace`, `ChessPiece` (lucide icon filled with `currentColor` and a shaded stroke), `PlayingCard`/`CardStack`/`CardBack` for every card game, and `Die`.
+  - `wood` for wooden boards and `wood-bowl` for pits carved into them (`--wood` is mixed from the palette), `paper` for pencil-and-paper games
+- Reuse the shared pieces: `CheckerDisc`, `Marble`, `Hound`/`Hare` (realistic SVG built from theme colors), `RoundFace`/`BunnyFace`, `ChessPiece` (lucide icon filled with `currentColor` and a shaded stroke), `PlayingCard`/`CardStack`/`CardBack` for every card game, `Die` for decoration, and `RollingDie` (a 3D cube thrown for `seconds` with `bounces`) for real rolls.
+- Percentage padding and margins are measured against the parent's width. Never put them on an absolutely positioned piece that is sized as a fraction of the board, or it collapses to nothing.
 - Card faces scale with container query units (`text-[22cqw]`). Size cards with width classes only (`w-16 sm:w-20`); they keep a 5:7 shape.
 - Boards fit the screen with `max-w-[min(36rem,calc(100dvh_-_16rem))]`-style limits. If fluid sizing is too hard, use three fixed tiers (phone, `md:` tablet, `lg:` desktop).
 - Side panels (die, move list, scores) sit under the board on small screens and beside it at `lg:`.
@@ -154,7 +157,7 @@ bindOnline({
 
 - Call `playSfx(kind, { delay, volume })` from store actions, never from components. Line delays up with the animation (for example a place sound when the piece lands).
 - Samples are Kenney CC0 packs (Casino, Impact, Interface, Music Jingles), trimmed, loudness-normalized, mono MP3 at `public/sounds/<kind>-<n>.mp3`. Register the count in `SAMPLES`, add a synth fallback branch, and list new sources in `public/sounds/CREDITS.txt`. Only download from royalty-free (CC0) sources.
-- Existing kinds: place, capture, drop, seed, hop, line, box, flip, match, mismatch, thunk, bonus, bust, turn, win, draw, deal, card, shuffle, slap, dice, climb, slide, stone, wood, check, plus the synthesized `throw`.
+- Existing kinds: place, capture, drop, seed, hop, line, box, flip, match, mismatch, thunk, bonus, bust, turn, win, draw, deal, card, shuffle, slap, dice, climb, slide, stone, wood, check, pencil (generated locally from filtered noise), plus the synthesized `throw`.
 
 # Text (`src/i18n/messages.ts`)
 

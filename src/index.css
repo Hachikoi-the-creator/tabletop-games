@@ -37,6 +37,8 @@ html.dark {
   /* Light and dark ends of the palette that stay the same in both themes, used only for shading. */
   --shine: var(--color-primary-foreground);
   --shade: var(--color-accent-foreground);
+  /* Warm brown for wooden boards, mixed from the palette so it follows the theme. */
+  --wood: color-mix(in oklab, var(--color-accent) 58%, var(--shade));
 }
 
 html,
@@ -109,6 +111,92 @@ body,
     inset 0 0.35em 0.5em color-mix(in oklab, var(--shade) 42%, transparent),
     inset 0 -0.1em 0.15em color-mix(in oklab, var(--shine) 30%, transparent),
     0 1px 0 color-mix(in oklab, var(--shine) 25%, transparent);
+}
+
+/* Polished wood with long grain lines and a few darker growth rings. */
+@utility wood {
+  background-color: var(--wood);
+  background-image:
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--shine) 16%, transparent),
+      transparent 30%,
+      color-mix(in oklab, var(--shade) 18%, transparent)
+    ),
+    repeating-radial-gradient(
+      ellipse 220% 38% at 28% 46%,
+      transparent 0 11px,
+      color-mix(in oklab, var(--shade) 13%, transparent) 12px 13px,
+      transparent 14px 26px,
+      color-mix(in oklab, var(--shine) 7%, transparent) 27px 29px
+    ),
+    repeating-linear-gradient(
+      91deg,
+      transparent 0 5px,
+      color-mix(in oklab, var(--shade) 8%, transparent) 5px 6px,
+      transparent 6px 17px,
+      color-mix(in oklab, var(--shine) 5%, transparent) 17px 19px
+    );
+  box-shadow:
+    inset 0 2px 0 color-mix(in oklab, var(--shine) 28%, transparent),
+    inset 0 -7px 0 color-mix(in oklab, var(--shade) 30%, transparent),
+    0 24px 36px -16px color-mix(in oklab, var(--shade) 65%, transparent),
+    0 6px 10px -6px color-mix(in oklab, var(--shade) 45%, transparent);
+}
+
+/* A bowl carved into wood: dark deep center, lit lower lip, grain showing through. */
+@utility wood-bowl {
+  background-color: color-mix(in oklab, var(--wood), var(--shade) 30%);
+  background-image:
+    radial-gradient(
+      ellipse 70% 62% at 50% 44%,
+      color-mix(in oklab, var(--shade) 42%, transparent) 0%,
+      color-mix(in oklab, var(--shade) 18%, transparent) 55%,
+      transparent 80%
+    ),
+    radial-gradient(
+      ellipse 90% 60% at 50% 100%,
+      color-mix(in oklab, var(--shine) 22%, transparent),
+      transparent 70%
+    ),
+    repeating-radial-gradient(
+      ellipse 160% 50% at 30% 50%,
+      transparent 0 7px,
+      color-mix(in oklab, var(--shade) 14%, transparent) 8px 9px
+    );
+  box-shadow:
+    inset 0 0.7em 1em color-mix(in oklab, var(--shade) 60%, transparent),
+    inset 0 -0.25em 0.35em color-mix(in oklab, var(--shine) 28%, transparent),
+    0 1.5px 0 color-mix(in oklab, var(--shine) 30%, transparent),
+    0 -1px 0 color-mix(in oklab, var(--shade) 40%, transparent);
+}
+
+/* A sheet of squared notebook paper. */
+@utility paper {
+  background-color: var(--color-card);
+  background-image:
+    radial-gradient(
+      ellipse at 30% 20%,
+      color-mix(in oklab, var(--shine) 12%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(
+      color-mix(in oklab, var(--color-secondary) 10%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--color-secondary) 10%, transparent) 1px,
+      transparent 1px
+    );
+  background-size:
+    100% 100%,
+    1.1rem 1.1rem,
+    1.1rem 1.1rem;
+  box-shadow:
+    0 1px 0 color-mix(in oklab, var(--shade) 10%, transparent),
+    0 18px 30px -16px color-mix(in oklab, var(--shade) 50%, transparent),
+    0 4px 8px -4px color-mix(in oklab, var(--shade) 30%, transparent);
 }
 
 /* A card or tile with a beveled edge. */
@@ -294,11 +382,21 @@ body {
   }
 }
 
+/* Falls from above the column (`--drop-from`), lands at 72%, then settles with a small bounce. */
 @keyframes drop-disc {
-  from {
-    transform: translateY(-280%);
+  0% {
+    transform: translateY(var(--drop-from, -280%));
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
   }
-  to {
+  72% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+  86% {
+    transform: translateY(-14%);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  100% {
     transform: translateY(0);
   }
 }
@@ -475,7 +573,7 @@ body {
 }
 
 .animate-drop-disc {
-  animation: drop-disc 0.38s cubic-bezier(0.2, 0.75, 0.2, 1);
+  animation: drop-disc var(--drop-time, 0.5s) linear both;
 }
 
 .animate-rise {

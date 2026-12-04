@@ -1,8 +1,10 @@
-import { Cat, Crown, Fish, Hand, Rabbit, Swords, Target, Worm, Zap } from "lucide-react";
+import { Cat, Fish, Hand, Sparkles, Swords, Target, Worm, Zap } from "lucide-react";
 import type { Route } from "@/hooks/useRoute";
 import { Dart } from "@/games/darts/components/Dart";
 import { ChessPiece } from "@/games/chess/components/ChessPiece";
-import { BunnyFace, HoundFace, RoundFace } from "@/components/game/faces";
+import { CheckerDisc } from "@/games/checkers/components/CheckerDisc";
+import { Marble } from "@/games/mancala/components/Marble";
+import { Hare, Hound } from "@/games/hare-and-hounds/components/Animals";
 import { Die } from "@/components/game/Die";
 import { PlayingCard } from "@/components/game/PlayingCard";
 
@@ -12,36 +14,23 @@ export function GameArt({ route }: { route: Exclude<Route, "lobby"> }) {
     case "checkers":
       return (
         <>
-          <span className="text-primary block size-16">
-            <RoundFace />
-          </span>
-          <span className="text-secondary relative block size-16">
-            <RoundFace />
-            <Crown
-              className="text-accent absolute top-0 left-1/2 size-7 -translate-x-1/2 -translate-y-1"
-              strokeWidth={2.25}
-              aria-hidden
-            />
-          </span>
+          <CheckerDisc className="text-primary size-16" />
+          <CheckerDisc king className="text-secondary size-16" />
         </>
       );
     case "mancala":
       return (
-        <span className="flex flex-wrap gap-1.5">
-          {Array.from({ length: 8 }, (_, index) => (
-            <span key={index} className="piece-3d text-accent size-5 rounded-full" />
+        <span className="wood-bowl flex size-20 flex-wrap content-center items-center justify-center gap-0.5 rounded-full p-2">
+          {Array.from({ length: 7 }, (_, index) => (
+            <Marble key={index} seed={index * 4 + 1} className="size-5" />
           ))}
         </span>
       );
     case "hare-and-hounds":
       return (
         <>
-          <span className="text-accent block size-16">
-            <BunnyFace />
-          </span>
-          <span className="text-primary block size-16">
-            <HoundFace mark />
-          </span>
+          <Hare className="size-20" />
+          <Hound className="size-20" />
         </>
       );
     case "connect-four":
@@ -68,10 +57,10 @@ export function GameArt({ route }: { route: Exclude<Route, "lobby"> }) {
       return (
         <>
           <span className="bg-primary text-primary-foreground tile-3d flex size-16 items-center justify-center rounded-2xl">
-            <Rabbit className="size-8" aria-hidden />
+            <Sparkles className="size-7" aria-hidden />
           </span>
-          <span className="bg-card text-foreground tile-3d flex size-16 items-center justify-center rounded-2xl">
-            <Cat className="size-8" aria-hidden />
+          <span className="bg-card tile-3d flex size-16 items-center justify-center rounded-2xl">
+            <img src={`${import.meta.env.BASE_URL}images/memory/panda.png`} alt="" className="size-12" draggable={false} />
           </span>
         </>
       );

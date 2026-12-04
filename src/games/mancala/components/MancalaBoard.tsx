@@ -11,19 +11,36 @@ import {
   type Player,
 } from "../logic/engine";
 import { useMancala } from "../store";
+import { Marble } from "./Marble";
 import { usePlayerNames } from "@/hooks/usePlayerNames";
 
-function Seeds({ count }: { count: number }) {
-  const shown = Math.min(count, 8);
+const GOLDEN_ANGLE = 2.39996;
+
+/** Where marble `index` rests, in percent of the bowl, piling outward from the middle like a real heap. */
+function spot(index: number, tall: boolean) {
+  const reach = Math.sqrt(index / (tall ? 24 : 12));
+  const angle = index * GOLDEN_ANGLE;
+  return {
+    left: 50 + Math.cos(angle) * reach * (tall ? 30 : 32),
+    top: 48 + Math.sin(angle) * reach * (tall ? 40 : 30),
+  };
+}
+
+function Seeds({ pit, count, tall }: { pit: number; count: number; tall: boolean }) {
+  const shown = Math.min(count, tall ? 24 : 12);
   return (
-    <span className="flex flex-wrap items-center justify-center gap-1">
-      {Array.from({ length: shown }, (_, index) => (
-        <span
-          key={index}
-          className={`piece-3d text-accent rounded-full ${index % 3 === 1 ? "size-[0.7rem]" : "size-3"}`}
-          style={{ translate: `0 ${((index * 7) % 5) - 2}px` }}
-        />
-      ))}
+    <span className="pointer-events-none absolute inset-[8%]" aria-hidden>
+      {Array.from({ length: shown }, (_, index) => {
+        const { left, top } = spot(index, tall);
+        return (
+          <Marble
+            key={index}
+            seed={pit * 11 + index}
+            className={`absolute -translate-1/2 ${tall ? "w-[34cqw]" : "w-[30cqw]"}`}
+            style={{ left: `${left}%`, top: `${top}%`, zIndex: Math.round(top) }}
+          />
+        );
+      })}
     </span>
   );
 }
@@ -43,11 +60,13 @@ function Bowl({
   onPlay: (pit: number) => void;
   tall?: boolean;
 }) {
-  const className = `flex flex-col items-center justify-center gap-2 rounded-full bg-muted hole-3d px-2 py-3 text-[1.1rem] focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:opacity-80 ${tall ? "min-h-48 w-16 sm:w-20" : "min-h-24"} ${legal ? "ring-accent ring-2" : ""}`;
+  const className = `wood-bowl @container relative text-[1.1rem] transition-[translate,box-shadow] focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none ${tall ? "min-h-48 w-16 rounded-[2.5rem] sm:w-20" : "aspect-square w-full rounded-full"} ${legal ? "ring-accent/80 ring-2 enabled:hover:-translate-y-0.5" : ""}`;
   const body = (
     <>
-      <Seeds count={count} />
-      <span className="font-display text-sm">{count}</span>
+      <Seeds pit={pit} count={count} tall={tall} />
+      <span className="font-display bg-card/85 text-foreground tile-3d absolute bottom-[4%] left-1/2 z-[200] min-w-6 -translate-x-1/2 translate-y-1/2 rounded-full px-1.5 text-xs leading-5">
+        {count}
+      </span>
     </>
   );
   if (tall) {
@@ -199,7 +218,7 @@ export function MancalaBoard() {
   return (
     <div
       ref={boardRef}
-      className={`bg-secondary surface-raised relative rounded-[2rem] p-3 transition-transform duration-500 sm:p-4 ${flipped ? "rotate-180" : ""}`}
+      className={`wood relative rounded-[2.5rem] p-3 transition-transform duration-500 sm:p-5 ${flipped ? "rotate-180" : ""}`}
     >
       <p className="font-display text-primary-foreground pb-2 text-center">
         {names.dark}
@@ -217,10 +236,10 @@ export function MancalaBoard() {
           tall
         />
         <div className="flex min-w-0 flex-1 flex-col gap-2 sm:gap-3">
-          <div className="grid grid-cols-6 gap-2">
+          <div className="grid grid-cols-6 gap-2 pb-2 sm:gap-3">
             {[12, 11, 10, 9, 8, 7].map((pit) => bowl(pit, "dark"))}
           </div>
-          <div className="grid grid-cols-6 gap-2">
+          <div className="grid grid-cols-6 gap-2 pb-2 sm:gap-3">
             {[0, 1, 2, 3, 4, 5].map((pit) => bowl(pit, "light"))}
           </div>
         </div>
@@ -241,9 +260,11 @@ export function MancalaBoard() {
       </p>
       <div
         ref={stoneRef}
-        className="piece-3d text-accent pointer-events-none absolute top-0 left-0 size-5 rounded-full opacity-0"
+        className="pointer-events-none absolute top-0 left-0 z-[300] size-5 opacity-0"
         aria-hidden
-      />
+      >
+        <Marble seed={last?.from ?? 0} className="size-full" />
+      </div>
     </div>
   );
 }

@@ -1,32 +1,13 @@
 import { useEffect } from "react";
-import {
-  Bird,
-  Cat,
-  Cloud,
-  Dog,
-  Fish,
-  Flower2,
-  Heart,
-  Rabbit,
-  Sparkles,
-  Star,
-  Sun,
-} from "lucide-react";
+import { Heart, Sparkles, Star } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { fill, useMessages } from "@/i18n";
 import { type IconName } from "../logic/engine";
 import { useMemory } from "../store";
 
-const faces: Record<IconName, LucideIcon> = {
-  cat: Cat,
-  dog: Dog,
-  bird: Bird,
-  fish: Fish,
-  rabbit: Rabbit,
-  flower: Flower2,
-  sun: Sun,
-  cloud: Cloud,
-};
+function picture(icon: IconName) {
+  return `${import.meta.env.BASE_URL}images/memory/${icon}.png`;
+}
 
 const cheers: LucideIcon[] = [Heart, Star, Sparkles];
 
@@ -38,7 +19,7 @@ function MemoryCard({ index }: { index: number }) {
   const play = useMemory((state) => state.play);
   const t = useMessages();
   if (!card) return null;
-  const Face = faces[card.icon];
+  const shown = card.up || card.matched;
   const shaking = pending === "mismatch" && open.includes(index);
   const cheering =
     (pending === "match" && open.includes(index)) ||
@@ -47,14 +28,18 @@ function MemoryCard({ index }: { index: number }) {
   return (
     <button
       type="button"
-      aria-label={fill(t.memory.card, { n: index + 1 })}
-      aria-pressed={card.up || card.matched}
+      aria-label={
+        shown
+          ? fill(t.memory.cardUp, { n: index + 1, animal: t.memory.animals[card.icon] })
+          : fill(t.memory.card, { n: index + 1 })
+      }
+      aria-pressed={shown}
       disabled={card.matched || card.up || pending !== null}
       onClick={() => play(index)}
       className={`focus-visible:ring-accent relative aspect-[3/4] transition-[translate] duration-200 [perspective:800px] enabled:hover:-translate-y-1 focus-visible:ring-2 focus-visible:outline-none ${shaking ? "animate-shake-head" : ""}`}
     >
       <span
-        className={`relative block size-full transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] [transform-style:preserve-3d] ${card.up || card.matched ? "[transform:rotateY(180deg)]" : ""}`}
+        className={`relative block size-full transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] [transform-style:preserve-3d] ${shown ? "[transform:rotateY(180deg)]" : ""}`}
       >
         <span className="bg-primary text-primary-foreground tile-3d absolute inset-0 flex items-center justify-center overflow-hidden rounded-2xl [backface-visibility:hidden]">
           <span className="border-primary-foreground/35 absolute inset-[7%] rounded-xl border-2 border-dashed" />
@@ -62,10 +47,11 @@ function MemoryCard({ index }: { index: number }) {
           <Sparkles className="relative size-8 drop-shadow-[0_2px_1px_color-mix(in_oklab,var(--shade)_40%,transparent)]" aria-hidden />
         </span>
         <span className="bg-card text-foreground tile-3d absolute inset-0 flex [transform:rotateY(180deg)] items-center justify-center rounded-2xl [backface-visibility:hidden]">
-          <Face
-            className={`size-10 drop-shadow-[0_2px_1px_color-mix(in_oklab,var(--shade)_30%,transparent)] sm:size-12 ${cheering ? "animate-pop" : ""}`}
-            strokeWidth={2.25}
-            aria-hidden
+          <img
+            src={picture(card.icon)}
+            alt=""
+            draggable={false}
+            className={`size-[78%] object-contain drop-shadow-[0_3px_2px_color-mix(in_oklab,var(--shade)_35%,transparent)] select-none ${cheering ? "animate-pop" : ""}`}
           />
         </span>
       </span>

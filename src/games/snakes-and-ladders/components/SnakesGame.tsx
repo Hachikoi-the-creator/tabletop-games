@@ -2,11 +2,11 @@ import { Dices } from "lucide-react";
 import { fill, useMessages } from "@/i18n";
 import { useOnlineSeat } from "@/lib/net/useOnlineSeat";
 import { Button } from "@/components/ui/Button";
-import { Die } from "@/components/game/Die";
+import { RollingDie } from "@/components/game/RollingDie";
 import { FirstPlayerDialog } from "@/components/game/FirstPlayerDialog";
 import { GameShell } from "@/components/game/GameShell";
 import { type Player } from "../logic/engine";
-import { SNAKES_SIDES, useSnakes } from "../store";
+import { DIE_BOUNCES, SNAKES_SIDES, useSnakes } from "../store";
 import { SnakesBoard } from "./SnakesBoard";
 import { usePlayerNames } from "@/hooks/usePlayerNames";
 
@@ -26,6 +26,7 @@ export function SnakesGame({ onMenu }: SnakesGameProps) {
   const past = useSnakes((state) => state.past);
   const locked = useSnakes((state) => state.locked);
   const rollId = useSnakes((state) => state.rollId);
+  const tumble = useSnakes((state) => state.tumble);
   const gameId = useSnakes((state) => state.gameId);
   const pendingStart = useSnakes((state) => state.pendingStart);
   const roll = useSnakes((state) => state.roll);
@@ -82,7 +83,14 @@ export function SnakesGame({ onMenu }: SnakesGameProps) {
         <div className="flex flex-col items-center gap-4 lg:flex-row lg:items-start">
           <SnakesBoard key={gameId} />
           <div className="bg-card surface-raised flex w-full max-w-xs flex-row items-center justify-around gap-4 rounded-3xl p-4 lg:w-56 lg:flex-col">
-            <Die value={last?.roll ?? 1} rollId={rollId} className="size-16 sm:size-20" label={String(last?.roll ?? 1)} />
+            <RollingDie
+              value={last?.roll ?? 1}
+              rollId={rollId}
+              seconds={tumble}
+              bounces={DIE_BOUNCES}
+              className="size-16 sm:size-20"
+              label={String(last?.roll ?? 1)}
+            />
             <Button
               className="px-6 py-3 text-base"
               disabled={locked || Boolean(winner)}

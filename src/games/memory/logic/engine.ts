@@ -1,14 +1,15 @@
 export type Player = "dark" | "light";
 
+/** Each name is also a picture in `public/images/memory/<name>.png`. */
 export const ICONS = [
-  "cat",
-  "dog",
-  "bird",
-  "fish",
-  "rabbit",
-  "flower",
-  "sun",
-  "cloud",
+  "giraffe",
+  "penguin",
+  "panda",
+  "parrot",
+  "pig",
+  "frog",
+  "hippo",
+  "monkey",
 ] as const;
 
 export type IconName = (typeof ICONS)[number];

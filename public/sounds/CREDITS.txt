@@ -5,3 +5,5 @@ Packs used: Casino Audio, Impact Sounds, Interface Sounds, Music Jingles.
 Files were trimmed, loudness-normalized, and converted to MP3.
 
 Added later from the same packs: card slides, card places, card shuffle, dice throws (Casino Audio); punches, plates, and wood (Impact Sounds); maximize, minimize, and question (Interface Sounds).
+
+pencil-1..3 were synthesized for this project (filtered noise grains shaped like a pencil stroke). No third-party audio, free to use.

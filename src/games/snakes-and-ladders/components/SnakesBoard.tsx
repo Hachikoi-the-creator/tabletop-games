@@ -134,7 +134,7 @@ function walkAnimation(element: HTMLElement, hop: Hop, unit: number) {
   const y: typeof x = [];
   hop.path.forEach((square, index) => {
     const target = offset(square);
-    const delay = index === 0 ? SNAKES_TIMING.tumble * 1000 : 0;
+    const delay = index === 0 ? useSnakes.getState().tumble * 1000 : 0;
     x.push({ ...(index === 0 ? { from: start.x } : {}), to: target.x, duration: step, delay, ease: "inOutQuad" });
     const previous = index === 0 ? start : offset(hop.path[index - 1] ?? hop.from);
     y.push({

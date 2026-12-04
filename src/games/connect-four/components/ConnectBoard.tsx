@@ -1,8 +1,9 @@
 import { useState } from "react";
+import type { CSSProperties } from "react";
 import { ArrowDown } from "lucide-react";
 import { fill, useMessages } from "@/i18n";
 import { COLS, ROWS, landingRow, type Player } from "../logic/engine";
-import { useConnect } from "../store";
+import { dropSeconds, useConnect } from "../store";
 import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 const discs: Record<Player, string> = {
@@ -71,7 +72,15 @@ export function ConnectBoard() {
                   >
                     {occupant ? (
                       <span
-                        className={`disc-3d size-[82%] rounded-full ${discs[occupant]} ${falling ? "animate-drop-disc" : winning ? "animate-pulse-target" : ""} ${winning ? "ring-primary-foreground ring-2" : ""}`}
+                        className={`disc-3d size-[82%] rounded-full ${discs[occupant]} ${falling ? "animate-drop-disc relative z-10" : winning ? "animate-pulse-target" : ""} ${winning ? "ring-primary-foreground ring-2" : ""}`}
+                        style={
+                          falling
+                            ? ({
+                                "--drop-from": `calc(${row + 1} * (-122% - 0.5rem) - 0.75rem)`,
+                                "--drop-time": `${dropSeconds(row)}s`,
+                              } as CSSProperties)
+                            : undefined
+                        }
                       />
                     ) : null}
                     {preview ? (
