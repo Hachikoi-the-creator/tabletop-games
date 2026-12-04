@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { bindOnline } from "@/lib/net/sync";
 import { playSfx } from "@/lib/sound";
 import {
   applyHare,
@@ -23,6 +24,8 @@ type HareStore = HareState & {
   begin: (side: Side) => void;
   setStart: (start: HareStart) => void;
 };
+
+export const HARE_SIDES = ["hounds", "hare"] as const;
 
 export const useHare = create<HareStore>((set, get) => ({
   ...createHare(),
@@ -61,3 +64,13 @@ export const useHare = create<HareStore>((set, get) => ({
   },
   setStart: (start) => set({ start }),
 }));
+
+bindOnline({
+  game: "hare-and-hounds",
+  store: useHare,
+  sides: HARE_SIDES,
+  turn: (state) => state.turn,
+  actions: ["play", "undo", "newGame", "setStart"],
+  gated: ["play"],
+  snapshots: ["begin"],
+});

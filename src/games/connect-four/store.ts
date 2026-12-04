@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { bindOnline } from "@/lib/net/sync";
 import { playSfx } from "@/lib/sound";
 import {
   createConnect,
@@ -18,6 +19,8 @@ type ConnectStore = ConnectState & {
   newGame: () => void;
   begin: (player: Player) => void;
 };
+
+export const CONNECT_SIDES = ["dark", "light"] as const;
 
 export const useConnect = create<ConnectStore>((set, get) => ({
   ...createConnect(),
@@ -54,3 +57,13 @@ export const useConnect = create<ConnectStore>((set, get) => ({
     });
   },
 }));
+
+bindOnline({
+  game: "connect-four",
+  store: useConnect,
+  sides: CONNECT_SIDES,
+  turn: (state) => state.turn,
+  actions: ["play", "undo", "newGame"],
+  gated: ["play"],
+  snapshots: ["begin"],
+});

@@ -15,7 +15,7 @@ export function WinModal({ title, body, onRematch, onMenu }: WinModalProps) {
     <div
       role="status"
       aria-live="polite"
-      className="bg-card relative overflow-hidden rounded-3xl px-5 py-4 text-center shadow-md"
+      className="bg-card tile-3d relative overflow-hidden rounded-3xl px-5 py-4 text-center"
     >
       <Confetti />
       <h2 className="font-display relative text-3xl">{title}</h2>

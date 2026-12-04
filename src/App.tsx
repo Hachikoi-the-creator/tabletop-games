@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useMessages } from "@/i18n";
-import { useRoute } from "@/hooks/useRoute";
+import { isRoute, readRoute, useRoute, type Route } from "@/hooks/useRoute";
+import { Home } from "@/components/home/Home";
 import { Lobby } from "@/components/lobby/Lobby";
 import { CheckersGame } from "@/games/checkers/components/CheckersGame";
 import { ConnectGame } from "@/games/connect-four/components/ConnectGame";
@@ -10,12 +11,37 @@ import { HareGame } from "@/games/hare-and-hounds/components/HareGame";
 import { MancalaGame } from "@/games/mancala/components/MancalaGame";
 import { MemoryGame } from "@/games/memory/components/MemoryGame";
 import { preloadSfx } from "@/lib/sound";
+import {
+  onPeerJoined,
+  onPeerPayload,
+  sendToPeer,
+  useOnline,
+} from "@/store/onlineStore";
 import { useSettings } from "@/store/settingsStore";
+
+type RoutePayload = { kind: "route"; route: Route };
+
+function isRoutePayload(value: unknown): value is RoutePayload {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    (value as { kind?: unknown }).kind === "route" &&
+    isRoute((value as { route?: unknown }).route)
+  );
+}
 
 export function App() {
   const { route, navigate } = useRoute();
   const t = useMessages();
   const locale = useSettings((state) => state.locale);
+  const mode = useOnline((state) => state.mode);
+  const code = useOnline((state) => state.code);
+  const chooseLocal = useOnline((state) => state.chooseLocal);
+  const navigateRef = useRef(navigate);
+
+  useLayoutEffect(() => {
+    navigateRef.current = navigate;
+  });
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -32,17 +58,39 @@ export function App() {
     };
   }, []);
 
-  if (route === "checkers")
-    return <CheckersGame onMenu={() => navigate("lobby")} />;
-  if (route === "mancala")
-    return <MancalaGame onMenu={() => navigate("lobby")} />;
-  if (route === "hare-and-hounds")
-    return <HareGame onMenu={() => navigate("lobby")} />;
-  if (route === "connect-four")
-    return <ConnectGame onMenu={() => navigate("lobby")} />;
-  if (route === "dots-and-boxes")
-    return <DotsGame onMenu={() => navigate("lobby")} />;
-  if (route === "memory") return <MemoryGame onMenu={() => navigate("lobby")} />;
-  if (route === "darts") return <DartsGame onMenu={() => navigate("lobby")} />;
-  return <Lobby onPlay={navigate} />;
+  useEffect(() => {
+    if (readRoute() !== "lobby" && useOnline.getState().mode === "choose")
+      chooseLocal();
+  }, [chooseLocal]);
+
+  useEffect(() => {
+    const stopPayloads = onPeerPayload((payload) => {
+      if (isRoutePayload(payload)) navigateRef.current(payload.route);
+    });
+    const stopJoins = onPeerJoined(() =>
+      sendToPeer({ kind: "route", route: readRoute() }),
+    );
+    return () => {
+      stopPayloads();
+      stopJoins();
+    };
+  }, []);
+
+  const go = (next: Route) => {
+    navigate(next);
+    if (mode === "online" && code !== null)
+      sendToPeer({ kind: "route", route: next });
+  };
+  const menu = () => go("lobby");
+
+  if (route === "checkers") return <CheckersGame onMenu={menu} />;
+  if (route === "mancala") return <MancalaGame onMenu={menu} />;
+  if (route === "hare-and-hounds") return <HareGame onMenu={menu} />;
+  if (route === "connect-four") return <ConnectGame onMenu={menu} />;
+  if (route === "dots-and-boxes") return <DotsGame onMenu={menu} />;
+  if (route === "memory") return <MemoryGame onMenu={menu} />;
+  if (route === "darts") return <DartsGame onMenu={menu} />;
+  if (mode === "choose" || (mode === "online" && code === null))
+    return <Home />;
+  return <Lobby onPlay={go} />;
 }

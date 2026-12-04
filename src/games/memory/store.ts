@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { bindOnline } from "@/lib/net/sync";
 import { playSfx } from "@/lib/sound";
 import {
   createMemory,
@@ -19,6 +20,8 @@ type MemoryStore = MemoryState & {
   newGame: () => void;
   begin: (player: Player) => void;
 };
+
+export const MEMORY_SIDES = ["dark", "light"] as const;
 
 export const useMemory = create<MemoryStore>((set, get) => ({
   ...createMemory(),
@@ -79,3 +82,13 @@ export const useMemory = create<MemoryStore>((set, get) => ({
     });
   },
 }));
+
+bindOnline({
+  game: "memory",
+  store: useMemory,
+  sides: MEMORY_SIDES,
+  turn: (state) => state.turn,
+  actions: ["play", "undo", "newGame"],
+  gated: ["play"],
+  snapshots: ["begin"],
+});

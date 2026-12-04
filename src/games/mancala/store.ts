@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { bindOnline } from "@/lib/net/sync";
 import { playSfx } from "@/lib/sound";
 import {
   applyMancala,
@@ -20,6 +21,8 @@ type MancalaStore = MancalaState & {
   begin: (player: Player) => void;
   toggleFlip: () => void;
 };
+
+export const MANCALA_SIDES = ["dark", "light"] as const;
 
 export const useMancala = create<MancalaStore>((set, get) => ({
   ...createMancala(),
@@ -55,3 +58,14 @@ export const useMancala = create<MancalaStore>((set, get) => ({
     }),
   toggleFlip: () => set((state) => ({ flipped: !state.flipped })),
 }));
+
+bindOnline({
+  game: "mancala",
+  store: useMancala,
+  sides: MANCALA_SIDES,
+  turn: (state) => state.turn,
+  actions: ["play", "undo", "newGame"],
+  gated: ["play"],
+  snapshots: ["begin"],
+  local: ["flipped"],
+});

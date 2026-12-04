@@ -1,8 +1,9 @@
 import { fill, useMessages } from "@/i18n";
+import { useOnlineSeat } from "@/lib/net/useOnlineSeat";
 import { FirstPlayerDialog } from "@/components/game/FirstPlayerDialog";
 import { GameShell } from "@/components/game/GameShell";
 import { type Player } from "../logic/engine";
-import { useMemory } from "../store";
+import { MEMORY_SIDES, useMemory } from "../store";
 import { MemoryBoard } from "./MemoryBoard";
 
 type MemoryGameProps = {
@@ -12,6 +13,7 @@ type MemoryGameProps = {
 export function MemoryGame({ onMenu }: MemoryGameProps) {
   const t = useMessages();
   const turn = useMemory((state) => state.turn);
+  const { mySide } = useOnlineSeat(MEMORY_SIDES);
   const winner = useMemory((state) => state.winner);
   const draw = useMemory((state) => state.draw);
   const scores = useMemory((state) => state.scores);
@@ -42,6 +44,9 @@ export function MemoryGame({ onMenu }: MemoryGameProps) {
   return (
     <>
       <GameShell
+        online={
+          mySide ? { you: names[mySide], mine: turn === mySide } : undefined
+        }
         title={t.lobby.memory}
         turn={
           again

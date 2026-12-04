@@ -20,9 +20,13 @@ const routes: Route[] = [
   "darts",
 ];
 
+export function isRoute(value: unknown): value is Route {
+  return value === "lobby" || routes.includes(value as Route);
+}
+
 export function readRoute(): Route {
   const hash = window.location.hash.replace(/^#\/?/, "");
-  return routes.includes(hash as Route) ? (hash as Route) : "lobby";
+  return isRoute(hash) ? hash : "lobby";
 }
 
 export function useRoute() {

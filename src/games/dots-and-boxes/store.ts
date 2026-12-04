@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { bindOnline } from "@/lib/net/sync";
 import { playSfx } from "@/lib/sound";
 import {
   createDots,
@@ -17,6 +18,8 @@ type DotsStore = DotsState & {
   newGame: () => void;
   begin: (player: Player) => void;
 };
+
+export const DOTS_SIDES = ["dark", "light"] as const;
 
 export const useDots = create<DotsStore>((set, get) => ({
   ...createDots(),
@@ -49,3 +52,13 @@ export const useDots = create<DotsStore>((set, get) => ({
     });
   },
 }));
+
+bindOnline({
+  game: "dots-and-boxes",
+  store: useDots,
+  sides: DOTS_SIDES,
+  turn: (state) => state.turn,
+  actions: ["play", "undo", "newGame"],
+  gated: ["play"],
+  snapshots: ["begin"],
+});

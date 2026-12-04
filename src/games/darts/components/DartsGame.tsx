@@ -1,10 +1,11 @@
 import { Target } from "lucide-react";
 import { fill, useMessages } from "@/i18n";
+import { useOnlineSeat } from "@/lib/net/useOnlineSeat";
 import { FirstPlayerDialog } from "@/components/game/FirstPlayerDialog";
 import { GameShell } from "@/components/game/GameShell";
 import { Button } from "@/components/ui/Button";
 import { STARTS } from "../logic/engine";
-import { useDarts } from "../store";
+import { DARTS_SIDES, useDarts } from "../store";
 import { DartsBoard } from "./DartsBoard";
 
 type DartsGameProps = {
@@ -14,6 +15,7 @@ type DartsGameProps = {
 export function DartsGame({ onMenu }: DartsGameProps) {
   const t = useMessages();
   const turn = useDarts((state) => state.turn);
+  const { mySide } = useOnlineSeat(DARTS_SIDES);
   const winner = useDarts((state) => state.winner);
   const scores = useDarts((state) => state.scores);
   const start = useDarts((state) => state.start);
@@ -39,6 +41,9 @@ export function DartsGame({ onMenu }: DartsGameProps) {
   return (
     <>
       <GameShell
+        online={
+          mySide ? { you: names[mySide], mine: turn === mySide } : undefined
+        }
         title={t.lobby.darts}
         turn={fill(t.common.turn, { name: names[turn] })}
         tone={turn === "dark" ? "primary" : "secondary"}

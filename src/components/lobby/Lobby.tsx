@@ -1,4 +1,6 @@
-import { Cat, Crown, Rabbit, Target } from "lucide-react";
+import { Cat, Crown, Globe, Rabbit, Target } from "lucide-react";
+import { RoomBadge } from "@/components/online/RoomBadge";
+import { useOnline } from "@/store/onlineStore";
 import { Dart } from "@/games/darts/components/Dart";
 import { useMessages } from "@/i18n";
 import type { Route } from "@/hooks/useRoute";
@@ -44,6 +46,11 @@ export function Lobby({ onPlay }: LobbyProps) {
   const t = useMessages();
   const sfx = useSettings((state) => state.sfx);
   const toggleSfx = useSettings((state) => state.toggleSfx);
+  const online = useOnline(
+    (state) => state.mode === "online" && state.code !== null,
+  );
+  const peer = useOnline((state) => state.peer);
+  const chooseOnline = useOnline((state) => state.chooseOnline);
 
   return (
     <main className="relative mx-auto flex min-h-dvh max-w-5xl flex-col gap-8 overflow-hidden px-4 py-8">
@@ -72,6 +79,24 @@ export function Lobby({ onPlay }: LobbyProps) {
           </Button>
         </div>
       </header>
+      <div className="relative flex flex-col gap-2">
+        {online ? (
+          <>
+            <RoomBadge />
+            {!peer ? (
+              <p className="text-muted-foreground text-sm">{t.online.share}</p>
+            ) : null}
+          </>
+        ) : (
+          <div className="text-muted-foreground flex flex-wrap items-center gap-3 text-sm">
+            <span>{t.online.localMode}</span>
+            <Button variant="ghost" onClick={chooseOnline}>
+              <Globe className="size-4" aria-hidden />
+              {t.online.playOnline}
+            </Button>
+          </div>
+        )}
+      </div>
       <div className="relative grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {games.map((game) => (
           <button

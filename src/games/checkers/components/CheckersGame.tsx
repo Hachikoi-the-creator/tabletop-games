@@ -1,8 +1,9 @@
 import { useEffect } from "react";
 import { fill, useMessages } from "@/i18n";
+import { useOnlineSeat } from "@/lib/net/useOnlineSeat";
 import { FirstPlayerDialog } from "@/components/game/FirstPlayerDialog";
 import { GameShell } from "@/components/game/GameShell";
-import { useCheckers } from "../store";
+import { CHECKERS_SIDES, useCheckers } from "../store";
 import { CheckersBoard } from "./CheckersBoard";
 
 type CheckersGameProps = {
@@ -12,6 +13,7 @@ type CheckersGameProps = {
 export function CheckersGame({ onMenu }: CheckersGameProps) {
   const t = useMessages();
   const turn = useCheckers((state) => state.turn);
+  const { mySide } = useOnlineSeat(CHECKERS_SIDES);
   const chainPieceId = useCheckers((state) => state.chainPieceId);
   const winner = useCheckers((state) => state.winner);
   const draw = useCheckers((state) => state.draw);
@@ -52,6 +54,9 @@ export function CheckersGame({ onMenu }: CheckersGameProps) {
   return (
     <>
       <GameShell
+        online={
+          mySide ? { you: names[mySide], mine: turn === mySide } : undefined
+        }
         title={t.lobby.checkers}
         turn={
           chainPieceId

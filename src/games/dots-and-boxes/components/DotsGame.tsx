@@ -1,8 +1,9 @@
 import { fill, useMessages } from "@/i18n";
+import { useOnlineSeat } from "@/lib/net/useOnlineSeat";
 import { FirstPlayerDialog } from "@/components/game/FirstPlayerDialog";
 import { GameShell } from "@/components/game/GameShell";
 import { type Player } from "../logic/engine";
-import { useDots } from "../store";
+import { DOTS_SIDES, useDots } from "../store";
 import { DotsBoard } from "./DotsBoard";
 
 type DotsGameProps = {
@@ -12,6 +13,7 @@ type DotsGameProps = {
 export function DotsGame({ onMenu }: DotsGameProps) {
   const t = useMessages();
   const turn = useDots((state) => state.turn);
+  const { mySide } = useOnlineSeat(DOTS_SIDES);
   const winner = useDots((state) => state.winner);
   const draw = useDots((state) => state.draw);
   const scores = useDots((state) => state.scores);
@@ -40,6 +42,9 @@ export function DotsGame({ onMenu }: DotsGameProps) {
   return (
     <>
       <GameShell
+        online={
+          mySide ? { you: names[mySide], mine: turn === mySide } : undefined
+        }
         title={t.lobby.dots}
         turn={
           again

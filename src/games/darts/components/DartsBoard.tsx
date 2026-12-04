@@ -9,7 +9,8 @@ import {
   type Point,
 } from "../logic/engine";
 import { useDartHold, type HoldFrame, type HoldRelease } from "../hooks/useDartHold";
-import { useDarts } from "../store";
+import { useOnlineSeat } from "@/lib/net/useOnlineSeat";
+import { DARTS_SIDES, useDarts } from "../store";
 import { Dart } from "./Dart";
 import { Dartboard } from "./Dartboard";
 import { DartsTally } from "./DartsTally";
@@ -45,14 +46,17 @@ export function DartsBoard() {
   const pendingStart = useDarts((state) => state.pendingStart);
   const throws = useDarts((state) => state.past.length);
   const remaining = useDarts((state) => state.scores[state.turn]);
-  const launch = useDarts((state) => state.launch);
+  const shot = useDarts((state) => state.shot);
+  const throwAt = useDarts((state) => state.throwAt);
   const land = useDarts((state) => state.land);
   const advance = useDarts((state) => state.advance);
+  const { mySide } = useOnlineSeat(DARTS_SIDES);
   const areaRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const handRef = useRef<HTMLDivElement>(null);
   const reticleRef = useRef<HTMLDivElement>(null);
   const ready = !pendingStart && !flying && !turnOver && !winner;
+  const mine = mySide === null || mySide === turn;
   const tone = turn === "dark" ? "primary" : "secondary";
   const names = { dark: t.players.berry, light: t.players.pebble };
   const last = darts.at(-1);
@@ -101,6 +105,24 @@ export function DartsBoard() {
   }, []);
 
   useEffect(() => {
+    const hand = handRef.current;
+    const board = boardRef.current;
+    const current = layout();
+    const aimed = useDarts.getState();
+    if (!aimed.flying || !aimed.shot || !hand || !board || !current) return;
+    const { point } = aimed.shot;
+    gsap.set(reticleRef.current, { opacity: 0 });
+    flight.current = flyDart({
+      dart: hand,
+      board,
+      to: toArea(current, shownPoint(point)),
+      tilt: tiltFor(point),
+      arc: current.height * 0.12,
+      onImpact: () => land(),
+    });
+  }, [shot?.id, land]);
+
+  useEffect(() => {
     if (!turnOver || winner) return;
     const timer = window.setTimeout(() => advance(), bust ? 1600 : 1300);
     return () => window.clearTimeout(timer);
@@ -134,24 +156,11 @@ export function DartsBoard() {
   };
 
   const onRelease = ({ aim, holdMs, speed }: HoldRelease) => {
-    const current = layout();
-    const hand = handRef.current;
-    const board = boardRef.current;
-    if (!current || !hand || !board || !launch()) return;
-    gsap.set(reticleRef.current, { opacity: 0 });
-    const point = releasePoint(aim, holdMs, speed);
-    flight.current = flyDart({
-      dart: hand,
-      board,
-      to: toArea(current, shownPoint(point)),
-      tilt: tiltFor(point),
-      arc: current.height * 0.12,
-      onImpact: () => land(point),
-    });
+    throwAt(releasePoint(aim, holdMs, speed));
   };
 
   const { holding, bind } = useDartHold({
-    enabled: ready,
+    enabled: ready && mine,
     toBoard: (clientX, clientY) => {
       const current = layout();
       return current ? toBoard(current, clientX, clientY) : null;

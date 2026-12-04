@@ -1,8 +1,9 @@
 import { fill, useMessages } from "@/i18n";
+import { useOnlineSeat } from "@/lib/net/useOnlineSeat";
 import { FirstPlayerDialog } from "@/components/game/FirstPlayerDialog";
 import { GameShell } from "@/components/game/GameShell";
 import { type Player } from "../logic/engine";
-import { useMancala } from "../store";
+import { MANCALA_SIDES, useMancala } from "../store";
 import { MancalaBoard } from "./MancalaBoard";
 
 type MancalaGameProps = {
@@ -12,6 +13,7 @@ type MancalaGameProps = {
 export function MancalaGame({ onMenu }: MancalaGameProps) {
   const t = useMessages();
   const turn = useMancala((state) => state.turn);
+  const { mySide } = useOnlineSeat(MANCALA_SIDES);
   const winner = useMancala((state) => state.winner);
   const last = useMancala((state) => state.last);
   const past = useMancala((state) => state.past);
@@ -41,6 +43,9 @@ export function MancalaGame({ onMenu }: MancalaGameProps) {
   return (
     <>
       <GameShell
+        online={
+          mySide ? { you: names[mySide], mine: turn === mySide } : undefined
+        }
         title={t.lobby.mancala}
         turn={
           again

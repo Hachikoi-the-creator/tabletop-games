@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { bindOnline } from "@/lib/net/sync";
 import { playSfx } from "@/lib/sound";
 import {
   applyMove,
@@ -21,6 +22,8 @@ type CheckersStore = CheckersState & {
   begin: (player: Player) => void;
   toggleFlip: () => void;
 };
+
+export const CHECKERS_SIDES = ["dark", "light"] as const;
 
 export const useCheckers = create<CheckersStore>((set, get) => ({
   ...createCheckers(),
@@ -66,3 +69,14 @@ export const useCheckers = create<CheckersStore>((set, get) => ({
   },
   toggleFlip: () => set((state) => ({ flipped: !state.flipped })),
 }));
+
+bindOnline({
+  game: "checkers",
+  store: useCheckers,
+  sides: CHECKERS_SIDES,
+  turn: (state) => state.turn,
+  actions: ["play", "undo", "newGame"],
+  gated: ["play"],
+  snapshots: ["begin"],
+  local: ["flipped"],
+});

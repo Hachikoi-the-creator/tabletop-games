@@ -1,8 +1,9 @@
 import { fill, useMessages } from "@/i18n";
+import { useOnlineSeat } from "@/lib/net/useOnlineSeat";
 import { FirstPlayerDialog } from "@/components/game/FirstPlayerDialog";
 import { GameShell } from "@/components/game/GameShell";
 import { type Player } from "../logic/engine";
-import { useConnect } from "../store";
+import { CONNECT_SIDES, useConnect } from "../store";
 import { ConnectBoard } from "./ConnectBoard";
 
 type ConnectGameProps = {
@@ -12,6 +13,7 @@ type ConnectGameProps = {
 export function ConnectGame({ onMenu }: ConnectGameProps) {
   const t = useMessages();
   const turn = useConnect((state) => state.turn);
+  const { mySide } = useOnlineSeat(CONNECT_SIDES);
   const winner = useConnect((state) => state.winner);
   const draw = useConnect((state) => state.draw);
   const past = useConnect((state) => state.past);
@@ -37,6 +39,9 @@ export function ConnectGame({ onMenu }: ConnectGameProps) {
   return (
     <>
       <GameShell
+        online={
+          mySide ? { you: names[mySide], mine: turn === mySide } : undefined
+        }
         title={t.lobby.connect}
         turn={fill(t.common.turn, { name: names[turn] })}
         tone={turn === "dark" ? "primary" : "accent"}

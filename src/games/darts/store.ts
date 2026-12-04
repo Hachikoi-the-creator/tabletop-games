@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { bindOnline } from "@/lib/net/sync";
 import { playSfx } from "@/lib/sound";
 import {
   createDarts,
@@ -10,13 +11,17 @@ import {
   type Point,
 } from "./logic/engine";
 
+export const DARTS_SIDES = ["dark", "light"] as const;
+
 type DartsStore = DartsState & {
   gameId: number;
   pendingStart: boolean;
   flying: boolean;
+  /** The dart in the air. Its id changes on every throw so boards on both ends replay the flight. */
+  shot: { id: number; point: Point } | null;
   nextStart: number;
-  launch: () => boolean;
-  land: (point: Point) => void;
+  throwAt: (point: Point) => void;
+  land: () => void;
   advance: () => void;
   undo: () => void;
   newGame: () => void;
@@ -29,8 +34,9 @@ export const useDarts = create<DartsStore>((set, get) => ({
   gameId: 0,
   pendingStart: true,
   flying: false,
+  shot: null,
   nextStart: 301,
-  launch: () => {
+  throwAt: (point) => {
     const current = get();
     if (
       current.pendingStart ||
@@ -38,15 +44,17 @@ export const useDarts = create<DartsStore>((set, get) => ({
       current.turnOver ||
       current.winner
     )
-      return false;
-    set({ flying: true });
+      return;
+    set({
+      flying: true,
+      shot: { id: (current.shot?.id ?? 0) + 1, point: { ...point } },
+    });
     playSfx("throw");
-    return true;
   },
-  land: (point) => {
+  land: () => {
     const current = get();
-    if (!current.flying) return;
-    const next = throwDart(current, point);
+    if (!current.flying || !current.shot) return;
+    const next = throwDart(current, current.shot.point);
     set({ ...next, flying: false });
     const hit = next.darts.at(-1)?.hit;
     playSfx("thunk", { volume: hit?.ring === "miss" ? 0.6 : 1 });
@@ -81,7 +89,18 @@ export const useDarts = create<DartsStore>((set, get) => ({
       gameId: current.gameId + 1,
       pendingStart: false,
       flying: false,
+      shot: null,
     });
   },
   setStart: (nextStart) => set({ nextStart }),
 }));
+
+bindOnline({
+  game: "darts",
+  store: useDarts,
+  sides: DARTS_SIDES,
+  turn: (state) => state.turn,
+  actions: ["throwAt", "undo", "newGame", "setStart"],
+  gated: ["throwAt"],
+  snapshots: ["begin"],
+});

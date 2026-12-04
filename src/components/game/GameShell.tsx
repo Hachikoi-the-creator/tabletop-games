@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/Button";
 import { LanguageToggle } from "@/components/ui/LanguageToggle";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Modal } from "@/components/ui/Modal";
+import { RoomBadge } from "@/components/online/RoomBadge";
 import { TurnIndicator } from "./TurnIndicator";
 import { WinModal } from "./WinModal";
 
@@ -32,6 +33,8 @@ type GameShellProps = {
   rules: string[];
   extra?: ReactNode;
   win: { title: string; body: string } | null;
+  /** Set in an online room: who this device plays and whether it may move now. */
+  online?: { you: string; mine: boolean };
   children: ReactNode;
 };
 
@@ -49,9 +52,16 @@ export function GameShell({
   rules,
   extra,
   win,
+  online,
   children,
 }: GameShellProps) {
   const t = useMessages();
+  const waiting = online ? !online.mine : false;
+  const turnDetail = online
+    ? [online.mine ? t.online.yourTurn : t.online.theirTurn, detail]
+        .filter(Boolean)
+        .join(" · ")
+    : detail;
   const sfx = useSettings((state) => state.sfx);
   const toggleSfx = useSettings((state) => state.toggleSfx);
   const [rulesOpen, setRulesOpen] = useState(false);
@@ -105,6 +115,7 @@ export function GameShell({
             {t.common.menu}
           </Button>
         </div>
+        {online ? <RoomBadge you={online.you} /> : null}
         {extra}
         {win ? (
           <WinModal
@@ -114,9 +125,12 @@ export function GameShell({
             onMenu={onMenu}
           />
         ) : (
-          <TurnIndicator label={turn} tone={tone} detail={detail} />
+          <TurnIndicator label={turn} tone={tone} detail={turnDetail} />
         )}
-        <div className={busy ? "pointer-events-none" : undefined}>
+        <div
+          className={busy || waiting ? "pointer-events-none" : undefined}
+          aria-busy={waiting || undefined}
+        >
           {children}
         </div>
       </section>

@@ -1,11 +1,12 @@
 import { useEffect } from "react";
 import { Rabbit } from "lucide-react";
 import { fill, useMessages } from "@/i18n";
+import { useOnlineSeat } from "@/lib/net/useOnlineSeat";
 import { FirstPlayerDialog } from "@/components/game/FirstPlayerDialog";
 import { GameShell } from "@/components/game/GameShell";
 import { Button } from "@/components/ui/Button";
 import { type HareStart } from "../logic/engine";
-import { useHare } from "../store";
+import { HARE_SIDES, useHare } from "../store";
 import { HareBoard } from "./HareBoard";
 
 type HareGameProps = {
@@ -17,6 +18,7 @@ const starts: HareStart[] = ["right", "center", "random"];
 export function HareGame({ onMenu }: HareGameProps) {
   const t = useMessages();
   const turn = useHare((state) => state.turn);
+  const { mySide } = useOnlineSeat(HARE_SIDES);
   const winner = useHare((state) => state.winner);
   const reason = useHare((state) => state.reason);
   const streak = useHare((state) => state.sidewaysStreak);
@@ -60,6 +62,9 @@ export function HareGame({ onMenu }: HareGameProps) {
   return (
     <>
       <GameShell
+        online={
+          mySide ? { you: names[mySide], mine: turn === mySide } : undefined
+        }
         title={t.lobby.hare}
         turn={fill(t.common.turn, { name: names[turn] })}
         tone={turn === "hounds" ? "primary" : "accent"}

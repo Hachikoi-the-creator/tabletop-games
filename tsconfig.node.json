@@ -17,5 +17,11 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "eslint.config.js", "prettier.config.js"]
+  "include": [
+    "vite.config.ts",
+    "eslint.config.js",
+    "prettier.config.js",
+    "server",
+    "src/lib/net/protocol.ts"
+  ]
 }
