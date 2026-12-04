@@ -9,6 +9,7 @@ import { useDragDrop, type DragPoint } from "@/hooks/useDragDrop";
 import { useTravel } from "@/hooks/useTravel";
 import { getLegalMoves, squareName, type Piece } from "../logic/engine";
 import { useCheckers } from "../store";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 type Tone = "primary" | "secondary";
 
@@ -100,6 +101,7 @@ export function CheckersBoard() {
   const play = useCheckers((state) => state.play);
   const unlock = useCheckers((state) => state.unlock);
   const t = useMessages();
+  const players = usePlayerNames();
   const [picked, setPicked] = useState<{
     turn: typeof turn;
     chain: string | null;
@@ -113,7 +115,7 @@ export function CheckersBoard() {
   const skipRef = useRef(false);
   const previousLog = useRef(0);
   const legal = getLegalMoves(useCheckers.getState());
-  const names = { dark: t.players.berry, light: t.players.pebble };
+  const names = { dark: players.dark, light: players.light };
 
   let selected = picked.id;
   if (picked.turn !== turn || picked.chain !== chainPieceId) {

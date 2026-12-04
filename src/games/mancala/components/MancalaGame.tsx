@@ -5,6 +5,7 @@ import { GameShell } from "@/components/game/GameShell";
 import { type Player } from "../logic/engine";
 import { MANCALA_SIDES, useMancala } from "../store";
 import { MancalaBoard } from "./MancalaBoard";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 type MancalaGameProps = {
   onMenu: () => void;
@@ -12,6 +13,7 @@ type MancalaGameProps = {
 
 export function MancalaGame({ onMenu }: MancalaGameProps) {
   const t = useMessages();
+  const players = usePlayerNames();
   const turn = useMancala((state) => state.turn);
   const { mySide } = useOnlineSeat(MANCALA_SIDES);
   const winner = useMancala((state) => state.winner);
@@ -25,8 +27,8 @@ export function MancalaGame({ onMenu }: MancalaGameProps) {
   const pendingStart = useMancala((state) => state.pendingStart);
   const begin = useMancala((state) => state.begin);
   const names: Record<Player, string> = {
-    light: t.players.pebble,
-    dark: t.players.berry,
+    light: players.light,
+    dark: players.dark,
   };
   const again = Boolean(last?.extra) && !winner;
 
@@ -67,8 +69,8 @@ export function MancalaGame({ onMenu }: MancalaGameProps) {
       <FirstPlayerDialog
         open={pendingStart}
         choices={[
-          { id: "light", label: t.players.pebble },
-          { id: "dark", label: t.players.berry },
+          { id: "light", label: players.light },
+          { id: "dark", label: players.dark },
         ]}
         onChoose={(id) => begin(id === "dark" ? "dark" : "light")}
       />

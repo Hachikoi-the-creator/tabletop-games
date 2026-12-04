@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { Rank } from "@/lib/cards";
 import { bindOnline } from "@/lib/net/sync";
+import { trackScore } from "@/store/playersStore";
 import { playSfx } from "@/lib/sound";
 import { askFor, createGoFish, type GoFishState, type Player } from "./logic/engine";
 
@@ -52,3 +53,5 @@ bindOnline({
   gated: ["ask"],
   snapshots: ["begin"],
 });
+
+trackScore(useGoFish, FISH_SIDES);

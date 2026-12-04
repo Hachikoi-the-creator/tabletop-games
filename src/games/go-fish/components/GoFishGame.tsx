@@ -5,6 +5,7 @@ import { GameShell } from "@/components/game/GameShell";
 import { type Player } from "../logic/engine";
 import { FISH_SIDES, useGoFish } from "../store";
 import { GoFishBoard } from "./GoFishBoard";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 type GoFishGameProps = {
   onMenu: () => void;
@@ -12,6 +13,7 @@ type GoFishGameProps = {
 
 export function GoFishGame({ onMenu }: GoFishGameProps) {
   const t = useMessages();
+  const players = usePlayerNames();
   const turn = useGoFish((state) => state.turn);
   const { mySide } = useOnlineSeat(FISH_SIDES);
   const winner = useGoFish((state) => state.winner);
@@ -23,8 +25,8 @@ export function GoFishGame({ onMenu }: GoFishGameProps) {
   const newGame = useGoFish((state) => state.newGame);
   const begin = useGoFish((state) => state.begin);
   const names: Record<Player, string> = {
-    dark: t.players.berry,
-    light: t.players.pebble,
+    dark: players.dark,
+    light: players.light,
   };
   const again = last?.player === turn && !winner && !draw;
 
@@ -64,8 +66,8 @@ export function GoFishGame({ onMenu }: GoFishGameProps) {
       <FirstPlayerDialog
         open={pendingStart}
         choices={[
-          { id: "dark", label: t.players.berry },
-          { id: "light", label: t.players.pebble },
+          { id: "dark", label: players.dark },
+          { id: "light", label: players.light },
         ]}
         onChoose={(id) => begin(id === "light" ? "light" : "dark")}
       />

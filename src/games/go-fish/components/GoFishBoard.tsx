@@ -8,6 +8,7 @@ import { PlayingCard } from "@/components/game/PlayingCard";
 import { cardName, rankName } from "@/components/game/cardName";
 import { opponent, type Player } from "../logic/engine";
 import { useGoFish } from "../store";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 type GoFishBoardProps = {
   /** Set online: this device only ever sees its own hand. */
@@ -17,7 +18,8 @@ type GoFishBoardProps = {
 function Books({ player }: { player: Player }) {
   const books = useGoFish((state) => state.books[player]);
   const t = useMessages();
-  const names: Record<Player, string> = { dark: t.players.berry, light: t.players.pebble };
+  const players = usePlayerNames();
+  const names: Record<Player, string> = { dark: players.dark, light: players.light };
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       <span className="font-display mr-1 text-sm">
@@ -38,6 +40,7 @@ function Books({ player }: { player: Player }) {
 
 export function GoFishBoard({ mySide }: GoFishBoardProps) {
   const t = useMessages();
+  const players = usePlayerNames();
   const hands = useGoFish((state) => state.hands);
   const pond = useGoFish((state) => state.pond);
   const turn = useGoFish((state) => state.turn);
@@ -47,7 +50,7 @@ export function GoFishBoard({ mySide }: GoFishBoardProps) {
   const asks = useGoFish((state) => state.asks);
   const ask = useGoFish((state) => state.ask);
   const [shownFor, setShownFor] = useState<Player | null>(null);
-  const names: Record<Player, string> = { dark: t.players.berry, light: t.players.pebble };
+  const names: Record<Player, string> = { dark: players.dark, light: players.light };
   const over = Boolean(winner) || draw;
   const near = mySide ?? turn;
   const far = opponent(near);

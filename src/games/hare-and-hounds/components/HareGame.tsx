@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { type HareStart } from "../logic/engine";
 import { HARE_SIDES, useHare } from "../store";
 import { HareBoard } from "./HareBoard";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 type HareGameProps = {
   onMenu: () => void;
@@ -17,6 +18,7 @@ const starts: HareStart[] = ["right", "center", "random"];
 
 export function HareGame({ onMenu }: HareGameProps) {
   const t = useMessages();
+  const players = usePlayerNames();
   const turn = useHare((state) => state.turn);
   const { mySide } = useOnlineSeat(HARE_SIDES);
   const winner = useHare((state) => state.winner);
@@ -33,7 +35,7 @@ export function HareGame({ onMenu }: HareGameProps) {
   const setStart = useHare((state) => state.setStart);
   const pendingStart = useHare((state) => state.pendingStart);
   const begin = useHare((state) => state.begin);
-  const names = { hounds: t.players.hounds, hare: t.players.hare };
+  const names = { hounds: players.hounds, hare: players.hare };
   const startLabel = {
     right: t.hare.right,
     center: t.hare.center,
@@ -99,8 +101,8 @@ export function HareGame({ onMenu }: HareGameProps) {
       <FirstPlayerDialog
         open={pendingStart}
         choices={[
-          { id: "hounds", label: t.players.hounds },
-          { id: "hare", label: t.players.hare },
+          { id: "hounds", label: players.hounds },
+          { id: "hare", label: players.hare },
         ]}
         onChoose={(id) => begin(id === "hare" ? "hare" : "hounds")}
       />

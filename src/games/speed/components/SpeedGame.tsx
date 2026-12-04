@@ -6,6 +6,7 @@ import { type Player } from "../logic/engine";
 import { SPEED_SIDES, useSpeed } from "../store";
 import { SpeedBoard } from "./SpeedBoard";
 import { SPEED_KEYS } from "./keys";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 type SpeedGameProps = {
   onMenu: () => void;
@@ -16,6 +17,7 @@ const ONLY: Record<Player, readonly Player[]> = { dark: ["dark"], light: ["light
 
 export function SpeedGame({ onMenu }: SpeedGameProps) {
   const t = useMessages();
+  const players = usePlayerNames();
   const { mySide } = useOnlineSeat(SPEED_SIDES);
   const winner = useSpeed((state) => state.winner);
   const draw = useSpeed((state) => state.draw);
@@ -25,8 +27,8 @@ export function SpeedGame({ onMenu }: SpeedGameProps) {
   const begin = useSpeed((state) => state.begin);
   useAutoDeal(pendingStart, begin);
   const names: Record<Player, string> = {
-    dark: t.players.berry,
-    light: t.players.pebble,
+    dark: players.dark,
+    light: players.light,
   };
 
   const win = winner
@@ -50,6 +52,8 @@ export function SpeedGame({ onMenu }: SpeedGameProps) {
           : fill(t.speed.keys, {
               dark: SPEED_KEYS.dark.join(" "),
               light: SPEED_KEYS.light.join(" "),
+ berry: players.dark,
+ pebble: players.light,
             })
       }
       busy={pendingStart}

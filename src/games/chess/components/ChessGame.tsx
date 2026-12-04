@@ -5,6 +5,7 @@ import { capturedBy, type Player } from "../logic/engine";
 import { CHESS_SIDES, useChess } from "../store";
 import { ChessBoard } from "./ChessBoard";
 import { ChessPiece } from "./ChessPiece";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 type ChessGameProps = {
   onMenu: () => void;
@@ -12,12 +13,13 @@ type ChessGameProps = {
 
 export function ChessGame({ onMenu }: ChessGameProps) {
   const t = useMessages();
+  const players = usePlayerNames();
   const state = useChess();
   const { turn, winner, draw, check, moves, gameId, flipped, undo, newGame, toggleFlip } = state;
   const { mySide } = useOnlineSeat(CHESS_SIDES);
   const names: Record<Player, string> = {
-    dark: t.players.berry,
-    light: t.players.pebble,
+    dark: players.dark,
+    light: players.light,
   };
   const taken = capturedBy(state);
   const fromDark = mySide ? mySide === "dark" : flipped;

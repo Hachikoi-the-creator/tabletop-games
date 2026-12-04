@@ -8,6 +8,7 @@ import { GameShell } from "@/components/game/GameShell";
 import { type Player } from "../logic/engine";
 import { SNAKES_SIDES, useSnakes } from "../store";
 import { SnakesBoard } from "./SnakesBoard";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 type SnakesGameProps = {
   onMenu: () => void;
@@ -15,6 +16,7 @@ type SnakesGameProps = {
 
 export function SnakesGame({ onMenu }: SnakesGameProps) {
   const t = useMessages();
+  const players = usePlayerNames();
   const turn = useSnakes((state) => state.turn);
   const { mySide } = useOnlineSeat(SNAKES_SIDES);
   const winner = useSnakes((state) => state.winner);
@@ -31,8 +33,8 @@ export function SnakesGame({ onMenu }: SnakesGameProps) {
   const newGame = useSnakes((state) => state.newGame);
   const begin = useSnakes((state) => state.begin);
   const names: Record<Player, string> = {
-    dark: t.players.berry,
-    light: t.players.pebble,
+    dark: players.dark,
+    light: players.light,
   };
 
   const story = last
@@ -105,8 +107,8 @@ export function SnakesGame({ onMenu }: SnakesGameProps) {
       <FirstPlayerDialog
         open={pendingStart}
         choices={[
-          { id: "dark", label: t.players.berry },
-          { id: "light", label: t.players.pebble },
+          { id: "dark", label: players.dark },
+          { id: "light", label: players.light },
         ]}
         onChoose={(id) => begin(id === "light" ? "light" : "dark")}
       />

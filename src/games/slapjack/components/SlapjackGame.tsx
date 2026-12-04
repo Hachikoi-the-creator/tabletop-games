@@ -6,6 +6,7 @@ import { type Player } from "../logic/engine";
 import { SLAPJACK_SIDES, useSlapjack } from "../store";
 import { SlapjackBoard } from "./SlapjackBoard";
 import { SLAPJACK_KEYS } from "./keys";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 type SlapjackGameProps = {
   onMenu: () => void;
@@ -16,6 +17,7 @@ const ONLY: Record<Player, readonly Player[]> = { dark: ["dark"], light: ["light
 
 export function SlapjackGame({ onMenu }: SlapjackGameProps) {
   const t = useMessages();
+  const players = usePlayerNames();
   const { mySide } = useOnlineSeat(SLAPJACK_SIDES);
   const turn = useSlapjack((state) => state.turn);
   const winner = useSlapjack((state) => state.winner);
@@ -24,8 +26,8 @@ export function SlapjackGame({ onMenu }: SlapjackGameProps) {
   const newGame = useSlapjack((state) => state.newGame);
   const begin = useSlapjack((state) => state.begin);
   const names: Record<Player, string> = {
-    dark: t.players.berry,
-    light: t.players.pebble,
+    dark: players.dark,
+    light: players.light,
   };
 
   const win = winner
@@ -50,6 +52,8 @@ export function SlapjackGame({ onMenu }: SlapjackGameProps) {
                 darkSlap: SLAPJACK_KEYS.dark.slap.toUpperCase(),
                 lightFlip: SLAPJACK_KEYS.light.flip.toUpperCase(),
                 lightSlap: SLAPJACK_KEYS.light.slap.toUpperCase(),
+ berry: players.dark,
+ pebble: players.light,
               })
         }
         busy={pendingStart}
@@ -65,8 +69,8 @@ export function SlapjackGame({ onMenu }: SlapjackGameProps) {
       <FirstPlayerDialog
         open={pendingStart}
         choices={[
-          { id: "dark", label: t.players.berry },
-          { id: "light", label: t.players.pebble },
+          { id: "dark", label: players.dark },
+          { id: "light", label: players.light },
         ]}
         onChoose={(id) => begin(id === "light" ? "light" : "dark")}
       />

@@ -1,4 +1,4 @@
-import { Globe } from "lucide-react";
+import { Globe, Users } from "lucide-react";
 import { RoomBadge } from "@/components/online/RoomBadge";
 import { useOnline } from "@/store/onlineStore";
 import { useMessages, type Messages } from "@/i18n";
@@ -7,6 +7,7 @@ import { useSettings } from "@/store/settingsStore";
 import { Button } from "@/components/ui/Button";
 import { LanguageToggle } from "@/components/ui/LanguageToggle";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { Scoreboard } from "@/components/game/Scoreboard";
 import { GameArt } from "./GameArt";
 
 type LobbyProps = {
@@ -41,15 +42,16 @@ export function Lobby({ onPlay }: LobbyProps) {
   );
   const peer = useOnline((state) => state.peer);
   const chooseOnline = useOnline((state) => state.chooseOnline);
+  const backHome = useOnline((state) => state.backHome);
 
   return (
-    <main className="relative mx-auto flex min-h-dvh max-w-5xl flex-col gap-8 overflow-hidden px-4 py-8">
+    <main className="relative mx-auto flex min-h-dvh max-w-5xl flex-col gap-8 overflow-clip px-4 py-8">
       <div className="pointer-events-none absolute inset-0" aria-hidden>
         <div className="bg-primary/20 animate-drift absolute -top-16 -left-16 size-64 rounded-full blur-3xl" />
         <div className="bg-secondary/20 animate-drift absolute right-0 bottom-0 size-72 rounded-full blur-3xl" />
         <div className="bg-accent/25 animate-drift absolute top-1/3 left-1/2 size-56 rounded-full blur-3xl" />
       </div>
-      <header className="relative flex flex-wrap items-end justify-between gap-4">
+      <header className="bg-background/85 sticky top-0 z-30 -mx-4 flex flex-wrap items-end justify-between gap-4 px-4 py-2 backdrop-blur">
         <div>
           <h1 className="font-display text-4xl sm:text-5xl">{t.appName}</h1>
           <p className="text-muted-foreground mt-2 max-w-md text-lg">
@@ -58,6 +60,7 @@ export function Lobby({ onPlay }: LobbyProps) {
           <p className="mt-1 max-w-md">{t.tagline}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Scoreboard />
           <LanguageToggle />
           <ThemeToggle />
           <Button
@@ -83,6 +86,10 @@ export function Lobby({ onPlay }: LobbyProps) {
             <Button variant="ghost" onClick={chooseOnline}>
               <Globe className="size-4" aria-hidden />
               {t.online.playOnline}
+            </Button>
+            <Button variant="ghost" onClick={backHome}>
+              <Users className="size-4" aria-hidden />
+              {t.names.change}
             </Button>
           </div>
         )}

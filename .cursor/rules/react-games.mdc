@@ -40,7 +40,7 @@ src/
 │   └── online/    # RoomBadge
 ├── games/<game>/
 │   ├── logic/engine.ts (+ engine.test.ts)   # pure rules
-│   ├── store.ts                              # Zustand store + bindOnline
+│   ├── store.ts                              # Zustand store + bindOnline + trackScore
 │   ├── components/<Game>Game.tsx (+ .test.tsx), <Game>Board.tsx, keys.ts
 │   └── hooks/                                # only when the game needs its own
 ├── hooks/         # useRoute, useTravel, useDragDrop, useKeys, useAutoDeal
@@ -57,7 +57,7 @@ Route names, store `game` ids, and folder names are the same kebab-case string (
 # Adding a New Game: Follow Every Step
 
 1. **Logic first** in `src/games/<game>/logic/engine.ts`, with tests.
-2. **Store** in `src/games/<game>/store.ts`, ending with `bindOnline(...)`.
+2. **Store** in `src/games/<game>/store.ts`, ending with `bindOnline(...)` and `trackScore(useStore, SIDES)`.
 3. **Board** component, then the **Game** component that wraps it in `GameShell`.
 4. **Text** in both `en` and `es` in `src/i18n/messages.ts`: a lobby title and blurb, plus a game section with `rules: string[]`, aria labels, and win and draw messages.
 5. **Route** in `src/hooks/useRoute.ts` (the type and the `routes` list), plus a line in `src/App.tsx`.
@@ -69,7 +69,8 @@ Route names, store `game` ids, and folder names are the same kebab-case string (
 # Game Logic (`logic/engine.ts`)
 
 - Pure functions only: no React, no Zustand, no sounds, no `Math.random` unless it is injected (`random: Random = Math.random`).
-- Players are `"dark" | "light"` (Berry and Pebble), except Hare & Hounds (`"hounds" | "hare"`).
+- Players are `"dark" | "light"` (Berry and Pebble), except Hare & Hounds (`"hounds" | "hare"`). `SIDES[0]` is player 1 everywhere: the first typed name, the room host, and the left side of the scoreboard.
+- The state keeps `winner` (a side, or `"draw"`), an optional truthy `draw`, and `gameId`. `trackScore` counts each `gameId` once on the global scoreboard (`src/store/playersStore.ts`), so undo and replay never count twice.
 - Export `createX(first?, random?)`, the move functions, `opponent()`, and helpers the UI needs (legal moves, labels).
 - Every move function returns the **same state object** when the move is illegal or the game is over. Stores and the sync layer rely on `next === current` meaning "nothing happened".
 - Handle every end condition explicitly (win, draw, stalemate, out of cards, round limits for games that can run forever, like War's `MAX_ROUNDS`).
@@ -158,7 +159,7 @@ bindOnline({
 # Text (`src/i18n/messages.ts`)
 
 - `en` defines the shape (`Messages = typeof en`) and `es` must match it. Every new key goes in both.
-- Use `{name}`-style placeholders with `fill()`. Use `t.players.berry`/`pebble` for names. Use `cardName(t, card)` and `rankName(t, rank, plural)` for cards.
+- Use `{name}`-style placeholders with `fill()`. Never show `t.players.berry`/`pebble` directly: names come from `usePlayerNames()` (`dark`, `light`, `hounds`, `hare`), which uses the typed local or online names and falls back to Berry and Pebble. In rule lines write `{berry}`/`{pebble}`; `GameShell` fills them in. Use `cardName(t, card)` and `rankName(t, rank, plural)` for cards.
 - Rules are 3–4 plain sentences in order: setup and who starts, what a turn is, special moves, how to win or draw.
 
 # Testing

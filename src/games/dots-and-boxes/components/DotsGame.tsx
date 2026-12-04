@@ -5,6 +5,7 @@ import { GameShell } from "@/components/game/GameShell";
 import { type Player } from "../logic/engine";
 import { DOTS_SIDES, useDots } from "../store";
 import { DotsBoard } from "./DotsBoard";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 type DotsGameProps = {
   onMenu: () => void;
@@ -12,6 +13,7 @@ type DotsGameProps = {
 
 export function DotsGame({ onMenu }: DotsGameProps) {
   const t = useMessages();
+  const players = usePlayerNames();
   const turn = useDots((state) => state.turn);
   const { mySide } = useOnlineSeat(DOTS_SIDES);
   const winner = useDots((state) => state.winner);
@@ -25,8 +27,8 @@ export function DotsGame({ onMenu }: DotsGameProps) {
   const newGame = useDots((state) => state.newGame);
   const begin = useDots((state) => state.begin);
   const names: Record<Player, string> = {
-    dark: t.players.berry,
-    light: t.players.pebble,
+    dark: players.dark,
+    light: players.light,
   };
   const again = Boolean(last && last.claimed.length > 0) && !winner && !draw;
 
@@ -66,8 +68,8 @@ export function DotsGame({ onMenu }: DotsGameProps) {
       <FirstPlayerDialog
         open={pendingStart}
         choices={[
-          { id: "dark", label: t.players.berry },
-          { id: "light", label: t.players.pebble },
+          { id: "dark", label: players.dark },
+          { id: "light", label: players.light },
         ]}
         onChoose={(id) => begin(id === "light" ? "light" : "dark")}
       />

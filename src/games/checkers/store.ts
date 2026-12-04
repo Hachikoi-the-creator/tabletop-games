@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { bindOnline } from "@/lib/net/sync";
+import { trackScore } from "@/store/playersStore";
 import { playSfx } from "@/lib/sound";
 import {
   applyMove,
@@ -80,3 +81,5 @@ bindOnline({
   snapshots: ["begin"],
   local: ["flipped"],
 });
+
+trackScore(useCheckers, CHECKERS_SIDES);

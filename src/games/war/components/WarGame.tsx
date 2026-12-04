@@ -8,6 +8,7 @@ import { MAX_ROUNDS, type Player } from "../logic/engine";
 import { WAR_SIDES, useWar } from "../store";
 import { WarBoard } from "./WarBoard";
 import { WAR_KEYS } from "./keys";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 type WarGameProps = {
   onMenu: () => void;
@@ -18,6 +19,7 @@ const ONLY: Record<Player, readonly Player[]> = { dark: ["dark"], light: ["light
 
 export function WarGame({ onMenu }: WarGameProps) {
   const t = useMessages();
+  const players = usePlayerNames();
   const { mySide } = useOnlineSeat(WAR_SIDES);
   const winner = useWar((state) => state.winner);
   const draw = useWar((state) => state.draw);
@@ -30,8 +32,8 @@ export function WarGame({ onMenu }: WarGameProps) {
   const toggleAuto = useWar((state) => state.toggleAuto);
   useAutoDeal(pendingStart, begin);
   const names: Record<Player, string> = {
-    dark: t.players.berry,
-    light: t.players.pebble,
+    dark: players.dark,
+    light: players.light,
   };
 
   const win = winner
@@ -58,6 +60,8 @@ export function WarGame({ onMenu }: WarGameProps) {
           : fill(t.war.keys, {
               dark: WAR_KEYS.dark.toUpperCase(),
               light: WAR_KEYS.light.toUpperCase(),
+ berry: players.dark,
+ pebble: players.light,
             })
       }
       busy={pendingStart}

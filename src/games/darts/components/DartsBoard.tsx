@@ -25,6 +25,7 @@ import {
   toBoard,
 } from "./geometry";
 import { hitLabel, isBigHit } from "./hitLabel";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 gsap.registerPlugin(useGSAP);
 
@@ -37,6 +38,7 @@ function stuckTransform(point: Point) {
 
 export function DartsBoard() {
   const t = useMessages();
+  const players = usePlayerNames();
   const turn = useDarts((state) => state.turn);
   const darts = useDarts((state) => state.darts);
   const bust = useDarts((state) => state.bust);
@@ -58,7 +60,7 @@ export function DartsBoard() {
   const ready = !pendingStart && !flying && !turnOver && !winner;
   const mine = mySide === null || mySide === turn;
   const tone = turn === "dark" ? "primary" : "secondary";
-  const names = { dark: t.players.berry, light: t.players.pebble };
+  const names = { dark: players.dark, light: players.light };
   const last = darts.at(-1);
   const words = { bull: t.darts.bull, miss: t.darts.miss };
 

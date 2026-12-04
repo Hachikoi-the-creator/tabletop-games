@@ -13,6 +13,7 @@ import {
   type Player,
 } from "../logic/engine";
 import { SNAKES_TIMING, useSnakes } from "../store";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 const tokens: Record<Player, string> = {
   dark: "text-primary",
@@ -86,9 +87,10 @@ function Snake({ head, tail, index }: { head: number; tail: number; index: numbe
 
 function Token({ player, position, moves }: { player: Player; position: number; moves: number }) {
   const t = useMessages();
+  const players = usePlayerNames();
   const last = useSnakes((state) => state.last);
   const unlock = useSnakes((state) => state.unlock);
-  const names = { dark: t.players.berry, light: t.players.pebble };
+  const names = { dark: players.dark, light: players.light };
   const ref = useTravel(
     String(moves),
     () => {

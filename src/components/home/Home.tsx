@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { ReactNode } from "react";
-import { ArrowLeft, DoorOpen, Globe, Plus, Smartphone } from "lucide-react";
-import { useMessages } from "@/i18n";
+import { ArrowLeft, DoorOpen, Globe, Play, Plus, Smartphone } from "lucide-react";
+import { fill, useMessages } from "@/i18n";
 import { CODE_LENGTH, normalizeCode } from "@/lib/net/protocol";
 import { useOnline } from "@/store/onlineStore";
+import { NAME_LENGTH, cleanName, usePlayers } from "@/store/playersStore";
 import { useSettings } from "@/store/settingsStore";
 import { Button } from "@/components/ui/Button";
 import { LanguageToggle } from "@/components/ui/LanguageToggle";
@@ -36,6 +37,95 @@ function ModeCard({
   );
 }
 
+function NameField({
+  label,
+  value,
+  placeholder,
+  onChange,
+  hint,
+}: {
+  label: string;
+  value: string;
+  placeholder: string;
+  onChange: (value: string) => void;
+  hint?: string;
+}) {
+  const hintId = useId();
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+      <label className="flex flex-col gap-1.5">
+      <span className="text-muted-foreground text-sm">{label}</span>
+      <input
+        aria-describedby={hint ? hintId : undefined}
+        value={value}
+        onChange={(event) => onChange(cleanName(event.target.value))}
+        maxLength={NAME_LENGTH}
+        autoComplete="nickname"
+        placeholder={placeholder}
+        className="bg-muted hole-3d font-display focus-visible:ring-accent w-full rounded-2xl px-4 py-3 text-xl focus-visible:ring-2 focus-visible:outline-none"
+      />
+      </label>
+      {hint ? (
+        <p id={hintId} className="text-muted-foreground text-xs">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function LocalSetup({ onBack }: { onBack: () => void }) {
+  const t = useMessages();
+  const saved = usePlayers((state) => state.localNames);
+  const setLocalNames = usePlayers((state) => state.setLocalNames);
+  const chooseLocal = useOnline((state) => state.chooseLocal);
+  const [names, setNames] = useState<[string, string]>(saved);
+  const defaults = [t.players.berry, t.players.pebble];
+
+  return (
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setLocalNames(names);
+        chooseLocal();
+      }}
+    >
+      <div>
+        <Button variant="ghost" onClick={onBack}>
+          <ArrowLeft className="size-4" aria-hidden />
+          {t.online.back}
+        </Button>
+      </div>
+      <section className="bg-card surface-raised flex flex-col gap-4 rounded-3xl p-6">
+        <div>
+          <h2 className="font-display text-2xl">{t.names.title}</h2>
+          <p className="text-muted-foreground mt-1">{t.names.hint}</p>
+        </div>
+        <div className="flex flex-col gap-4 sm:flex-row">
+          {names.map((name, index) => (
+            <NameField
+              key={index}
+              label={fill(t.names.player, { n: index + 1 })}
+              value={name}
+              placeholder={defaults[index]}
+              onChange={(value) =>
+                setNames((current) =>
+                  index === 0 ? [value, current[1]] : [current[0], value],
+                )
+              }
+            />
+          ))}
+        </div>
+        <Button type="submit" className="self-start">
+          <Play className="size-4" aria-hidden />
+          {t.names.start}
+        </Button>
+      </section>
+    </form>
+  );
+}
+
 function OnlineSetup() {
   const t = useMessages();
   const status = useOnline((state) => state.status);
@@ -43,6 +133,8 @@ function OnlineSetup() {
   const createRoom = useOnline((state) => state.createRoom);
   const joinRoom = useOnline((state) => state.joinRoom);
   const backHome = useOnline((state) => state.backHome);
+  const myName = usePlayers((state) => state.myName);
+  const setMyName = usePlayers((state) => state.setMyName);
   const [code, setCode] = useState("");
   const busy = status === "connecting" || status === "reconnecting";
   const ready = code.length === CODE_LENGTH;
@@ -55,6 +147,15 @@ function OnlineSetup() {
           {t.online.back}
         </Button>
       </div>
+      <section className="bg-card surface-raised rounded-3xl p-6">
+        <NameField
+          label={t.names.yours}
+          value={myName}
+          placeholder={t.names.yours}
+          hint={t.names.yoursHint}
+          onChange={setMyName}
+        />
+      </section>
       <div className="grid gap-4 sm:grid-cols-2">
         <section className="bg-card surface-raised flex flex-col gap-4 rounded-3xl p-6">
           <div>
@@ -109,10 +210,10 @@ function OnlineSetup() {
 export function Home() {
   const t = useMessages();
   const mode = useOnline((state) => state.mode);
-  const chooseLocal = useOnline((state) => state.chooseLocal);
   const chooseOnline = useOnline((state) => state.chooseOnline);
   const sfx = useSettings((state) => state.sfx);
   const toggleSfx = useSettings((state) => state.toggleSfx);
+  const [naming, setNaming] = useState(false);
 
   return (
     <main className="relative mx-auto flex min-h-dvh max-w-3xl flex-col gap-8 overflow-hidden px-4 py-8">
@@ -140,12 +241,14 @@ export function Home() {
       <div className="relative">
         {mode === "online" ? (
           <OnlineSetup />
+        ) : naming ? (
+          <LocalSetup onBack={() => setNaming(false)} />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             <ModeCard
               title={t.online.local}
               hint={t.online.localHint}
-              onClick={chooseLocal}
+              onClick={() => setNaming(true)}
               icon={
                 <>
                   <Smartphone

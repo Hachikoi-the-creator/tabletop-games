@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { bindOnline } from "@/lib/net/sync";
+import { trackScore } from "@/store/playersStore";
 import { playSfx } from "@/lib/sound";
 import {
   createConnect,
@@ -67,3 +68,5 @@ bindOnline({
   gated: ["play"],
   snapshots: ["begin"],
 });
+
+trackScore(useConnect, CONNECT_SIDES);

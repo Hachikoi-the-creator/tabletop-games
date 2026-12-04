@@ -8,6 +8,7 @@ import { useKeys } from "@/hooks/useKeys";
 import { PILES, cardsLeft, isStuck, pileFor, type PileIndex, type Player } from "../logic/engine";
 import { useSpeed } from "../store";
 import { SPEED_KEYS } from "./keys";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 const STALL_MS = 1000;
 
@@ -20,9 +21,10 @@ type SpeedBoardProps = {
 
 function Hand({ player, side, open, keys }: { player: Player; side: "top" | "bottom"; open: boolean; keys: string[] | null }) {
   const t = useMessages();
+  const players = usePlayerNames();
   const state = useSpeed();
   const { hands, draws, winner, draw, play } = state;
-  const names: Record<Player, string> = { dark: t.players.berry, light: t.players.pebble };
+  const names: Record<Player, string> = { dark: players.dark, light: players.light };
   const from = side === "top" ? "-4rem" : "4rem";
   const over = Boolean(winner) || draw;
   return (

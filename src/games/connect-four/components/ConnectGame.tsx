@@ -5,6 +5,7 @@ import { GameShell } from "@/components/game/GameShell";
 import { type Player } from "../logic/engine";
 import { CONNECT_SIDES, useConnect } from "../store";
 import { ConnectBoard } from "./ConnectBoard";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 type ConnectGameProps = {
   onMenu: () => void;
@@ -12,6 +13,7 @@ type ConnectGameProps = {
 
 export function ConnectGame({ onMenu }: ConnectGameProps) {
   const t = useMessages();
+  const players = usePlayerNames();
   const turn = useConnect((state) => state.turn);
   const { mySide } = useOnlineSeat(CONNECT_SIDES);
   const winner = useConnect((state) => state.winner);
@@ -23,8 +25,8 @@ export function ConnectGame({ onMenu }: ConnectGameProps) {
   const newGame = useConnect((state) => state.newGame);
   const begin = useConnect((state) => state.begin);
   const names: Record<Player, string> = {
-    dark: t.players.berry,
-    light: t.players.pebble,
+    dark: players.dark,
+    light: players.light,
   };
 
   const win = winner
@@ -58,8 +60,8 @@ export function ConnectGame({ onMenu }: ConnectGameProps) {
       <FirstPlayerDialog
         open={pendingStart}
         choices={[
-          { id: "dark", label: t.players.berry },
-          { id: "light", label: t.players.pebble },
+          { id: "dark", label: players.dark },
+          { id: "light", label: players.light },
         ]}
         onChoose={(id) => begin(id === "light" ? "light" : "dark")}
       />

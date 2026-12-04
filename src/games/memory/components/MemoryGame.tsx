@@ -5,6 +5,7 @@ import { GameShell } from "@/components/game/GameShell";
 import { type Player } from "../logic/engine";
 import { MEMORY_SIDES, useMemory } from "../store";
 import { MemoryBoard } from "./MemoryBoard";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 type MemoryGameProps = {
   onMenu: () => void;
@@ -12,6 +13,7 @@ type MemoryGameProps = {
 
 export function MemoryGame({ onMenu }: MemoryGameProps) {
   const t = useMessages();
+  const players = usePlayerNames();
   const turn = useMemory((state) => state.turn);
   const { mySide } = useOnlineSeat(MEMORY_SIDES);
   const winner = useMemory((state) => state.winner);
@@ -26,8 +28,8 @@ export function MemoryGame({ onMenu }: MemoryGameProps) {
   const newGame = useMemory((state) => state.newGame);
   const begin = useMemory((state) => state.begin);
   const names: Record<Player, string> = {
-    dark: t.players.berry,
-    light: t.players.pebble,
+    dark: players.dark,
+    light: players.light,
   };
   const again =
     (pending === "match" || Boolean(last?.matched)) && !winner && !draw;
@@ -68,8 +70,8 @@ export function MemoryGame({ onMenu }: MemoryGameProps) {
       <FirstPlayerDialog
         open={pendingStart}
         choices={[
-          { id: "dark", label: t.players.berry },
-          { id: "light", label: t.players.pebble },
+          { id: "dark", label: players.dark },
+          { id: "light", label: players.light },
         ]}
         onChoose={(id) => begin(id === "light" ? "light" : "dark")}
       />

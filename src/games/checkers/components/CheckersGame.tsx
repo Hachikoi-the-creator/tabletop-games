@@ -5,6 +5,7 @@ import { FirstPlayerDialog } from "@/components/game/FirstPlayerDialog";
 import { GameShell } from "@/components/game/GameShell";
 import { CHECKERS_SIDES, useCheckers } from "../store";
 import { CheckersBoard } from "./CheckersBoard";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 type CheckersGameProps = {
   onMenu: () => void;
@@ -12,6 +13,7 @@ type CheckersGameProps = {
 
 export function CheckersGame({ onMenu }: CheckersGameProps) {
   const t = useMessages();
+  const players = usePlayerNames();
   const turn = useCheckers((state) => state.turn);
   const { mySide } = useOnlineSeat(CHECKERS_SIDES);
   const chainPieceId = useCheckers((state) => state.chainPieceId);
@@ -28,7 +30,7 @@ export function CheckersGame({ onMenu }: CheckersGameProps) {
   const gameId = useCheckers((state) => state.gameId);
   const pendingStart = useCheckers((state) => state.pendingStart);
   const begin = useCheckers((state) => state.begin);
-  const names = { dark: t.players.berry, light: t.players.pebble };
+  const names = { dark: players.dark, light: players.light };
 
   useEffect(() => {
     if (!locked) return;
@@ -78,8 +80,8 @@ export function CheckersGame({ onMenu }: CheckersGameProps) {
       <FirstPlayerDialog
         open={pendingStart}
         choices={[
-          { id: "dark", label: t.players.berry },
-          { id: "light", label: t.players.pebble },
+          { id: "dark", label: players.dark },
+          { id: "light", label: players.light },
         ]}
         onChoose={(id) => begin(id === "light" ? "light" : "dark")}
       />

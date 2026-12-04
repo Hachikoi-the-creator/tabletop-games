@@ -16,6 +16,7 @@ import {
 import { trackPieces } from "../logic/identity";
 import { useChess } from "../store";
 import { ChessPiece } from "./ChessPiece";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 type ChessBoardProps = {
   /** Draws the board from the dark side, with Berry's pieces at the bottom. */
@@ -26,9 +27,10 @@ export function ChessBoard({ flipped }: ChessBoardProps) {
   const state = useChess();
   const { board, turn, moves, play } = state;
   const t = useMessages();
+  const players = usePlayerNames();
   const [picked, setPicked] = useState<{ square: Square; moves: number } | null>(null);
   const [promotion, setPromotion] = useState<ChessMove | null>(null);
-  const names: Record<Player, string> = { dark: t.players.berry, light: t.players.pebble };
+  const names: Record<Player, string> = { dark: players.dark, light: players.light };
   const selected = picked && picked.moves === moves.length ? picked.square : null;
   const targets = selected ? legalMovesFrom(state, selected) : [];
   const last = moves.at(-1)?.move;

@@ -3,6 +3,7 @@ import { ArrowDown } from "lucide-react";
 import { fill, useMessages } from "@/i18n";
 import { COLS, ROWS, landingRow, type Player } from "../logic/engine";
 import { useConnect } from "../store";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 const discs: Record<Player, string> = {
   dark: "text-primary",
@@ -19,8 +20,9 @@ export function ConnectBoard() {
   const motion = useConnect((state) => state.motion);
   const play = useConnect((state) => state.play);
   const t = useMessages();
+  const players = usePlayerNames();
   const [hover, setHover] = useState<number | null>(null);
-  const names = { dark: t.players.berry, light: t.players.pebble };
+  const names = { dark: players.dark, light: players.light };
   const over = Boolean(winner) || draw;
 
   return (

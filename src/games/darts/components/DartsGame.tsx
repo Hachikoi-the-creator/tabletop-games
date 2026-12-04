@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { STARTS } from "../logic/engine";
 import { DARTS_SIDES, useDarts } from "../store";
 import { DartsBoard } from "./DartsBoard";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 type DartsGameProps = {
   onMenu: () => void;
@@ -14,6 +15,7 @@ type DartsGameProps = {
 
 export function DartsGame({ onMenu }: DartsGameProps) {
   const t = useMessages();
+  const players = usePlayerNames();
   const turn = useDarts((state) => state.turn);
   const { mySide } = useOnlineSeat(DARTS_SIDES);
   const winner = useDarts((state) => state.winner);
@@ -29,7 +31,7 @@ export function DartsGame({ onMenu }: DartsGameProps) {
   const newGame = useDarts((state) => state.newGame);
   const begin = useDarts((state) => state.begin);
   const setStart = useDarts((state) => state.setStart);
-  const names = { dark: t.players.berry, light: t.players.pebble };
+  const names = { dark: players.dark, light: players.light };
 
   const win = winner
     ? {
@@ -79,8 +81,8 @@ export function DartsGame({ onMenu }: DartsGameProps) {
       <FirstPlayerDialog
         open={pendingStart}
         choices={[
-          { id: "dark", label: t.players.berry },
-          { id: "light", label: t.players.pebble },
+          { id: "dark", label: players.dark },
+          { id: "light", label: players.light },
         ]}
         onChoose={(id) => begin(id === "light" ? "light" : "dark")}
       />

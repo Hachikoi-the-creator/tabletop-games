@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { bindOnline } from "@/lib/net/sync";
+import { trackScore } from "@/store/playersStore";
 import { playSfx } from "@/lib/sound";
 import {
   createDarts,
@@ -104,3 +105,5 @@ bindOnline({
   gated: ["throwAt"],
   snapshots: ["begin"],
 });
+
+trackScore(useDarts, DARTS_SIDES);

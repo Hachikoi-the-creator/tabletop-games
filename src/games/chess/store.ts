@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { bindOnline } from "@/lib/net/sync";
+import { trackScore } from "@/store/playersStore";
 import { playSfx } from "@/lib/sound";
 import {
   createChess,
@@ -54,3 +55,5 @@ bindOnline({
   gated: ["play"],
   local: ["flipped"],
 });
+
+trackScore(useChess, CHESS_SIDES);

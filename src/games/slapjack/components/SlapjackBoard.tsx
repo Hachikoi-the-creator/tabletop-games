@@ -8,6 +8,7 @@ import { useKeys } from "@/hooks/useKeys";
 import { type Player } from "../logic/engine";
 import { useSlapjack } from "../store";
 import { SLAPJACK_KEYS } from "./keys";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 const tones: Record<Player, string> = {
   dark: "text-primary",
@@ -21,6 +22,7 @@ type SlapjackBoardProps = {
 
 export function SlapjackBoard({ mine }: SlapjackBoardProps) {
   const t = useMessages();
+  const players = usePlayerNames();
   const piles = useSlapjack((state) => state.piles);
   const center = useSlapjack((state) => state.center);
   const turn = useSlapjack((state) => state.turn);
@@ -29,7 +31,7 @@ export function SlapjackBoard({ mine }: SlapjackBoardProps) {
   const beat = useSlapjack((state) => state.beat);
   const flip = useSlapjack((state) => state.flip);
   const slap = useSlapjack((state) => state.slap);
-  const names: Record<Player, string> = { dark: t.players.berry, light: t.players.pebble };
+  const names: Record<Player, string> = { dark: players.dark, light: players.light };
   const local = mine.length === 2;
   const top = center.at(-1) ?? null;
 

@@ -9,6 +9,7 @@ import { useKeys } from "@/hooks/useKeys";
 import { cardCount, type Player } from "../logic/engine";
 import { useWar } from "../store";
 import { WAR_KEYS } from "./keys";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 const COLLECT_MS = 1100;
 const SWEEP_MS = 750;
@@ -45,10 +46,11 @@ function Stakes({ player, away }: { player: Player; away: number }) {
 
 export function WarBoard({ mine }: WarBoardProps) {
   const t = useMessages();
+  const players = usePlayerNames();
   const state = useWar();
   const { phase, taker, laid, winner, draw, auto, lay, collect, wars, rounds } = state;
   const [sweep, setSweep] = useState(false);
-  const names: Record<Player, string> = { dark: t.players.berry, light: t.players.pebble };
+  const names: Record<Player, string> = { dark: players.dark, light: players.light };
   const over = Boolean(winner) || draw;
   const local = mine.length === 2;
 

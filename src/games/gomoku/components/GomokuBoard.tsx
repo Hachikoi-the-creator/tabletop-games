@@ -2,6 +2,7 @@ import { useState } from "react";
 import { fill, useMessages } from "@/i18n";
 import { SIZE, pointName, type Player } from "../logic/engine";
 import { useGomoku } from "../store";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 const stones: Record<Player, string> = {
   dark: "text-primary",
@@ -47,8 +48,9 @@ export function GomokuBoard() {
   const moves = useGomoku((state) => state.moves);
   const play = useGomoku((state) => state.play);
   const t = useMessages();
+  const players = usePlayerNames();
   const [hover, setHover] = useState<string | null>(null);
-  const names = { dark: t.players.berry, light: t.players.pebble };
+  const names = { dark: players.dark, light: players.light };
   const over = Boolean(winner) || draw;
   const last = moves.at(-1);
 

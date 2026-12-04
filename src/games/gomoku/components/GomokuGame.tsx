@@ -5,6 +5,7 @@ import { GameShell } from "@/components/game/GameShell";
 import { pointName, type Player } from "../logic/engine";
 import { GOMOKU_SIDES, useGomoku } from "../store";
 import { GomokuBoard } from "./GomokuBoard";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 type GomokuGameProps = {
   onMenu: () => void;
@@ -12,6 +13,7 @@ type GomokuGameProps = {
 
 export function GomokuGame({ onMenu }: GomokuGameProps) {
   const t = useMessages();
+  const players = usePlayerNames();
   const turn = useGomoku((state) => state.turn);
   const { mySide } = useOnlineSeat(GOMOKU_SIDES);
   const winner = useGomoku((state) => state.winner);
@@ -23,8 +25,8 @@ export function GomokuGame({ onMenu }: GomokuGameProps) {
   const newGame = useGomoku((state) => state.newGame);
   const begin = useGomoku((state) => state.begin);
   const names: Record<Player, string> = {
-    dark: t.players.berry,
-    light: t.players.pebble,
+    dark: players.dark,
+    light: players.light,
   };
   const last = moves.at(-1);
 
@@ -67,8 +69,8 @@ export function GomokuGame({ onMenu }: GomokuGameProps) {
       <FirstPlayerDialog
         open={pendingStart}
         choices={[
-          { id: "dark", label: t.players.berry },
-          { id: "light", label: t.players.pebble },
+          { id: "dark", label: players.dark },
+          { id: "light", label: players.light },
         ]}
         onChoose={(id) => begin(id === "light" ? "light" : "dark")}
       />

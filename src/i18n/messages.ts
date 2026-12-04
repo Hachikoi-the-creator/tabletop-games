@@ -93,6 +93,25 @@ export const en = {
     pebble: "Pebble",
     hounds: "Hounds",
     hare: "Hare",
+    role: "{name} ({role})",
+  },
+  names: {
+    title: "Who's playing?",
+    hint: "Leave a name empty to keep the default.",
+    player: "Player {n}",
+    start: "Let's play",
+    yours: "Your name",
+    yoursHint: "Your friend will see it in the scoreboard.",
+    change: "Change players",
+  },
+  score: {
+    label: "Scoreboard",
+    win: "{name}: 1 win",
+    wins: "{name}: {n} wins",
+    draws: "Draws",
+    drawOne: "1 draw",
+    drawsCount: "{n} draws",
+    reset: "Reset scores",
   },
   checkers: {
     rules: [
@@ -111,7 +130,7 @@ export const en = {
   },
   mancala: {
     rules: [
-      "This is Kalah. Four seeds start in each of the six pits. Pebble owns the bottom row and the store on the right. Berry owns the top row and the store on the left. The starting side is chosen before the first move.",
+      "This is Kalah. Four seeds start in each of the six pits. {pebble} owns the bottom row and the store on the right. {berry} owns the top row and the store on the left. The starting side is chosen before the first move.",
       "Pick up every seed in one of your pits and sow them one by one, counterclockwise. Skip the rival store.",
       "If the last seed lands in your store, you play again. If it lands in an empty pit of yours and the opposite pit has seeds, both go into your store.",
       "When one row is empty, the other player keeps what remains. Whoever has more seeds in their store wins. An equal count is a draw.",
@@ -143,7 +162,7 @@ export const en = {
   },
   connect: {
     rules: [
-      "The starting side is chosen before the first move. Berry and Pebble take turns dropping a disc into one of seven columns.",
+      "The starting side is chosen before the first move. {berry} and {pebble} take turns dropping a disc into one of seven columns.",
       "A disc falls to the lowest open space in that column.",
       "Line up four of your discs across, down, or on a diagonal to win.",
       "If every space fills and nobody has four in a row, the game is a draw.",
@@ -234,7 +253,7 @@ export const en = {
   },
   chess: {
     rules: [
-      "Pebble plays the light pieces and always moves first. Pick up a piece to see where it can go.",
+      "{pebble} plays the light pieces and always moves first. Pick up a piece to see where it can go.",
       "Kings step one square, queens slide any way, rooks slide straight, bishops slide diagonally, knights jump in an L, and pawns step forward and take diagonally.",
       "Castling, en passant, and promotion all work. A pawn on the far row becomes the piece you pick.",
       "Put the rival king in check with no escape to win. Stalemate, three repeats of a position, fifty moves each with no capture or pawn move, or too few pieces to checkmate is a draw.",
@@ -293,7 +312,7 @@ export const en = {
       "Run out of cards and you lose. After {n} rounds the bigger pile wins.",
     ],
     flip: "Turn a card",
-    keys: "Keys: {dark} for Berry, {light} for Pebble",
+    keys: "Keys: {dark} for {berry}, {light} for {pebble}",
     auto: "Auto-play",
     war: "War!",
     takes: "{name} takes {n} cards",
@@ -314,7 +333,7 @@ export const en = {
     flip: "Turn a card",
     slap: "Slap!",
     slapAs: "{name} slaps",
-    keys: "Keys: Berry turns with {darkFlip} and slaps with {darkSlap}. Pebble turns with {lightFlip} and slaps with {lightSlap}.",
+    keys: "Keys: {berry} turns with {darkFlip} and slaps with {darkSlap}. {pebble} turns with {lightFlip} and slaps with {lightSlap}.",
     good: "{name} slapped the jack and takes the pile!",
     bad: "Not a jack! {name} gives a card away.",
     late: "{name} slapped an empty pile.",
@@ -336,7 +355,7 @@ export const en = {
     side: "Side stack, {n} cards",
     draw: "{name}'s draw pile, {n} cards",
     stuck: "Nobody can play. Turning the side stacks…",
-    keys: "Keys: Berry plays with {dark}, Pebble with {light}",
+    keys: "Keys: {berry} plays with {dark}, {pebble} with {light}",
     left: "{name}: {n} left",
     win: "{name} played every card first.",
     tie: "Nobody could play, and both had the same number of cards left.",
@@ -438,6 +457,25 @@ export const es: Messages = {
     pebble: "Guijarro",
     hounds: "Sabuesos",
     hare: "Liebre",
+    role: "{name} ({role})",
+  },
+  names: {
+    title: "¿Quién juega?",
+    hint: "Deja un nombre vacío para usar el de siempre.",
+    player: "Jugador {n}",
+    start: "A jugar",
+    yours: "Tu nombre",
+    yoursHint: "Tu amigo lo verá en el marcador.",
+    change: "Cambiar jugadores",
+  },
+  score: {
+    label: "Marcador",
+    win: "{name}: 1 victoria",
+    wins: "{name}: {n} victorias",
+    draws: "Empates",
+    drawOne: "1 empate",
+    drawsCount: "{n} empates",
+    reset: "Reiniciar marcador",
   },
   checkers: {
     rules: [
@@ -456,7 +494,7 @@ export const es: Messages = {
   },
   mancala: {
     rules: [
-      "Esta es la variante Kalah. Hay cuatro semillas en cada uno de los seis hoyos. Guijarro tiene la fila de abajo y el depósito de la derecha. Mora tiene la fila de arriba y el depósito de la izquierda. El bando que empieza se elige antes del primer movimiento.",
+      "Esta es la variante Kalah. Hay cuatro semillas en cada uno de los seis hoyos. {pebble} tiene la fila de abajo y el depósito de la derecha. {berry} tiene la fila de arriba y el depósito de la izquierda. El bando que empieza se elige antes del primer movimiento.",
       "Recoge todas las semillas de uno de tus hoyos y siémbralas de una en una, en sentido contrario a las agujas del reloj. El depósito rival se salta.",
       "Si la última semilla cae en tu depósito, juegas otra vez. Si cae en un hoyo vacío tuyo y el de enfrente tiene semillas, ambas van a tu depósito.",
       "Cuando una fila se queda vacía, el otro jugador se queda con lo que aún tenga. Gana quien junte más semillas en su depósito. Si empatan, hay empate.",
@@ -488,7 +526,7 @@ export const es: Messages = {
   },
   connect: {
     rules: [
-      "El bando que empieza se elige antes del primer movimiento. Mora y Guijarro se turnan para soltar un disco en una de las siete columnas.",
+      "El bando que empieza se elige antes del primer movimiento. {berry} y {pebble} se turnan para soltar un disco en una de las siete columnas.",
       "El disco cae hasta el hueco más bajo de esa columna.",
       "Gana quien alinee cuatro discos en horizontal, vertical o diagonal.",
       "Si el tablero se llena sin cuatro en línea, hay empate.",
@@ -579,7 +617,7 @@ export const es: Messages = {
   },
   chess: {
     rules: [
-      "Guijarro juega con las piezas claras y siempre mueve primero. Toca una pieza para ver adónde puede ir.",
+      "{pebble} juega con las piezas claras y siempre mueve primero. Toca una pieza para ver adónde puede ir.",
       "El rey avanza una casilla, la dama se desliza en cualquier dirección, la torre en recto, el alfil en diagonal, el caballo salta en L y el peón avanza y captura en diagonal.",
       "Valen el enroque, la captura al paso y la coronación. Un peón que llega al final se convierte en la pieza que elijas.",
       "Gana quien dé jaque al rey rival sin escapatoria. Es tablas con ahogado, tres repeticiones de la misma posición, cincuenta jugadas de cada uno sin capturas ni movimientos de peón, o si no quedan piezas para dar mate.",
@@ -638,7 +676,7 @@ export const es: Messages = {
       "Si te quedas sin cartas, pierdes. Tras {n} rondas gana el mazo más grande.",
     ],
     flip: "Voltear una carta",
-    keys: "Teclas: {dark} para Mora, {light} para Guijarro",
+    keys: "Teclas: {dark} para {berry}, {light} para {pebble}",
     auto: "Juego automático",
     war: "¡Guerra!",
     takes: "{name} se lleva {n} cartas",
@@ -659,7 +697,7 @@ export const es: Messages = {
     flip: "Voltear una carta",
     slap: "¡Golpe!",
     slapAs: "Golpea {name}",
-    keys: "Teclas: Mora voltea con {darkFlip} y golpea con {darkSlap}. Guijarro voltea con {lightFlip} y golpea con {lightSlap}.",
+    keys: "Teclas: {berry} voltea con {darkFlip} y golpea con {darkSlap}. {pebble} voltea con {lightFlip} y golpea con {lightSlap}.",
     good: "¡{name} golpeó la jota y se lleva el montón!",
     bad: "¡No era jota! {name} regala una carta.",
     late: "{name} golpeó un montón vacío.",
@@ -681,7 +719,7 @@ export const es: Messages = {
     side: "Montón lateral, {n} cartas",
     draw: "Mazo de {name}, {n} cartas",
     stuck: "Nadie puede jugar. Volteando los montones laterales…",
-    keys: "Teclas: Mora juega con {dark}, Guijarro con {light}",
+    keys: "Teclas: {berry} juega con {dark}, {pebble} con {light}",
     left: "{name}: quedan {n}",
     win: "{name} jugó todas sus cartas primero.",
     tie: "Nadie podía jugar y a los dos les quedaban las mismas cartas.",

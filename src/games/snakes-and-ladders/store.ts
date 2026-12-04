@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { bindOnline } from "@/lib/net/sync";
+import { trackScore } from "@/store/playersStore";
 import { playSfx } from "@/lib/sound";
 import {
   createSnakes,
@@ -81,3 +82,5 @@ bindOnline({
   gated: ["move"],
   snapshots: ["begin"],
 });
+
+trackScore(useSnakes, SNAKES_SIDES);

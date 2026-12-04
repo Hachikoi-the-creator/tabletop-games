@@ -19,6 +19,7 @@ import {
   type HoundId,
 } from "../logic/engine";
 import { useHare } from "../store";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 function Animal({
   token,
@@ -105,6 +106,7 @@ export function HareBoard() {
   const play = useHare((state) => state.play);
   const unlock = useHare((state) => state.unlock);
   const t = useMessages();
+  const players = usePlayerNames();
   const [picked, setPicked] = useState<{
     turn: typeof turn;
     id: string | null;
@@ -241,7 +243,7 @@ export function HareBoard() {
                 token={String(hound.node)}
                 personality="lumber"
                 label={fill(t.hare.point, {
-                  name: t.players.hounds,
+                  name: players.hounds,
                   n: hound.node + 1,
                 })}
                 selected={selected === hound.id}
@@ -260,7 +262,7 @@ export function HareBoard() {
                 token={String(hare)}
                 personality="bound"
                 label={fill(t.hare.point, {
-                  name: t.players.hare,
+                  name: players.hare,
                   n: hare + 1,
                 })}
                 selected={selected === "hare"}

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { bindOnline } from "@/lib/net/sync";
+import { trackScore } from "@/store/playersStore";
 import { playSfx } from "@/lib/sound";
 import {
   createGomoku,
@@ -58,3 +59,5 @@ bindOnline({
   gated: ["play"],
   snapshots: ["begin"],
 });
+
+trackScore(useGomoku, GOMOKU_SIDES);

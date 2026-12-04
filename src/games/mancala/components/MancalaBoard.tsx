@@ -11,6 +11,7 @@ import {
   type Player,
 } from "../logic/engine";
 import { useMancala } from "../store";
+import { usePlayerNames } from "@/hooks/usePlayerNames";
 
 function Seeds({ count }: { count: number }) {
   const shown = Math.min(count, 8);
@@ -80,14 +81,15 @@ export function MancalaBoard() {
   const play = useMancala((state) => state.play);
   const unlock = useMancala((state) => state.unlock);
   const t = useMessages();
+  const players = usePlayerNames();
   const boardRef = useRef<HTMLDivElement>(null);
   const stoneRef = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState<{ id: number; pits: number[] } | null>(
     null,
   );
   const names: Record<Player, string> = {
-    light: t.players.pebble,
-    dark: t.players.berry,
+    light: players.light,
+    dark: players.dark,
   };
   const legal = new Set(getLegalPits(useMancala.getState()));
   const reducedMotion = prefersReducedMotion();

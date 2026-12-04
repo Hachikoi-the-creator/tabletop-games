@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { bindOnline } from "@/lib/net/sync";
+import { trackScore } from "@/store/playersStore";
 import { playSfx } from "@/lib/sound";
 import {
   createMemory,
@@ -92,3 +93,5 @@ bindOnline({
   gated: ["play"],
   snapshots: ["begin"],
 });
+
+trackScore(useMemory, MEMORY_SIDES);
