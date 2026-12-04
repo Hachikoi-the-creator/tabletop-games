@@ -50,8 +50,17 @@ export const RADII = {
   doubleOuter: 1,
 } as const;
 
-const SETTLE_MS = 700;
-const SHAKY_MS = 2200;
+const SETTLE_MS = 600;
+const TIRE_MS = 2000;
+export const SWAY = {
+  start: 0.17,
+  steady: 0.075,
+  max: 0.13,
+  /** Growth per second of holding once the hand starts to tire. */
+  tire: 0.02,
+} as const;
+/** Scatter radius of a release from a still hand. */
+export const SCATTER = 0.045;
 
 export function opponent(player: Player): Player {
   return player === "dark" ? "light" : "dark";
@@ -79,20 +88,33 @@ export function scoreAt(point: Point): Hit {
   return { ring: "single", segment, points: segment };
 }
 
-/** How far the hand wanders while holding: shaky at first, steady for a moment, then tiring. */
+/**
+ * How far the hand wanders while holding. It is shaky at first, settles to a
+ * wobble that never goes away, then tires slowly up to a gentle cap.
+ */
 export function swayAmount(holdMs: number) {
   const ms = Math.max(0, holdMs);
-  if (ms < SETTLE_MS) return 0.14 - (ms / SETTLE_MS) * 0.105;
-  if (ms < SHAKY_MS) return 0.035;
-  return Math.min(0.035 + ((ms - SHAKY_MS) / 1000) * 0.12, 0.26);
+  if (ms < SETTLE_MS)
+    return SWAY.start - (ms / SETTLE_MS) * (SWAY.start - SWAY.steady);
+  if (ms < TIRE_MS) return SWAY.steady;
+  return Math.min(SWAY.steady + ((ms - TIRE_MS) / 1000) * SWAY.tire, SWAY.max);
 }
 
+/** A slow drift plus a quick tremor, so the aim is never perfectly still. */
 export function swayAt(holdMs: number): Point {
   const amount = swayAmount(holdMs);
   const t = Math.max(0, holdMs) / 1000;
   return {
-    x: amount * (Math.sin(t * 4.1) * 0.7 + Math.sin(t * 9.3 + 1.3) * 0.3),
-    y: amount * (Math.cos(t * 3.3) * 0.7 + Math.sin(t * 7.7 + 0.4) * 0.3),
+    x:
+      amount *
+      (Math.sin(t * 4.1) * 0.6 +
+        Math.sin(t * 9.3 + 1.3) * 0.25 +
+        Math.sin(t * 23 + 0.7) * 0.15),
+    y:
+      amount *
+      (Math.cos(t * 3.3) * 0.6 +
+        Math.sin(t * 7.7 + 0.4) * 0.25 +
+        Math.cos(t * 19 + 2.1) * 0.15),
   };
 }
 
@@ -107,7 +129,7 @@ export function releasePoint(
   random: () => number = Math.random,
 ): Point {
   const sway = swayAt(holdMs);
-  const spread = 0.03 + Math.min(Math.max(speed, 0), 4) * 0.025;
+  const spread = SCATTER + Math.min(Math.max(speed, 0), 4) * 0.025;
   const angle = random() * Math.PI * 2;
   const radius = spread * Math.sqrt(random());
   return {

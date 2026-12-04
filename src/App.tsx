@@ -9,6 +9,7 @@ import { DotsGame } from "@/games/dots-and-boxes/components/DotsGame";
 import { HareGame } from "@/games/hare-and-hounds/components/HareGame";
 import { MancalaGame } from "@/games/mancala/components/MancalaGame";
 import { MemoryGame } from "@/games/memory/components/MemoryGame";
+import { preloadSfx } from "@/lib/sound";
 import { useSettings } from "@/store/settingsStore";
 
 export function App() {
@@ -20,6 +21,16 @@ export function App() {
     document.documentElement.lang = locale;
     document.title = t.appName;
   }, [locale, t.appName]);
+
+  useEffect(() => {
+    const warm = () => void preloadSfx();
+    window.addEventListener("pointerdown", warm, { once: true });
+    window.addEventListener("keydown", warm, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", warm);
+      window.removeEventListener("keydown", warm);
+    };
+  }, []);
 
   if (route === "checkers")
     return <CheckersGame onMenu={() => navigate("lobby")} />;

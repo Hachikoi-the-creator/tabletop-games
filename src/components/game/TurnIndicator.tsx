@@ -14,7 +14,7 @@ export function TurnIndicator({ label, tone, detail }: TurnIndicatorProps) {
   return (
     <div
       key={label}
-      className={`animate-pop rounded-3xl px-5 py-4 text-center shadow-md ${tones[tone]}`}
+      className={`animate-pop tile-3d rounded-3xl px-5 py-4 text-center ${tones[tone]}`}
       data-testid="turn"
       aria-live="polite"
     >

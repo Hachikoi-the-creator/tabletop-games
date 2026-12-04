@@ -33,9 +33,7 @@ export const useMancala = create<MancalaStore>((set, get) => ({
     const next = applyMancala(current, pit);
     if (next === current) return;
     set({ ...next, locked: true });
-    if (next.winner) playSfx("win");
-    else if ((next.last?.captured ?? 0) > 0) playSfx("capture");
-    else playSfx("move");
+    playSfx("seed");
   },
   undo: () => {
     const current = get();

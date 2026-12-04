@@ -36,7 +36,8 @@ export const useHare = create<HareStore>((set, get) => ({
     const next = applyHare(current, move);
     if (next === current) return;
     set({ ...next, locked: true });
-    playSfx(next.winner ? "win" : "move");
+    playSfx("hop", { delay: 0.28 });
+    if (next.winner) playSfx("win", { delay: 0.6 });
   },
   undo: () => {
     const current = get();

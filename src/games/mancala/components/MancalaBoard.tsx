@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { fill, useMessages } from "@/i18n";
 import { placeStone, prefersReducedMotion, slideStone } from "@/lib/motion";
+import { playSfx } from "@/lib/sound";
 import {
   DARK_STORE,
   LIGHT_STORE,
@@ -16,7 +17,11 @@ function Seeds({ count }: { count: number }) {
   return (
     <span className="flex flex-wrap items-center justify-center gap-1">
       {Array.from({ length: shown }, (_, index) => (
-        <span key={index} className="bg-accent size-3 rounded-full shadow-sm" />
+        <span
+          key={index}
+          className={`piece-3d text-accent rounded-full ${index % 3 === 1 ? "size-[0.7rem]" : "size-3"}`}
+          style={{ translate: `0 ${((index * 7) % 5) - 2}px` }}
+        />
       ))}
     </span>
   );
@@ -37,7 +42,7 @@ function Bowl({
   onPlay: (pit: number) => void;
   tall?: boolean;
 }) {
-  const className = `flex flex-col items-center justify-center gap-2 rounded-full bg-muted px-2 py-3 shadow-inner focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:opacity-80 ${tall ? "min-h-48 w-16 sm:w-20" : "min-h-24"} ${legal ? "ring-accent ring-2" : ""}`;
+  const className = `flex flex-col items-center justify-center gap-2 rounded-full bg-muted hole-3d px-2 py-3 text-[1.1rem] focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:opacity-80 ${tall ? "min-h-48 w-16 sm:w-20" : "min-h-24"} ${legal ? "ring-accent ring-2" : ""}`;
   const body = (
     <>
       <Seeds count={count} />
@@ -103,7 +108,12 @@ export function MancalaBoard() {
 
   useEffect(() => {
     if (!last || !locked) return;
+    const settleSound = () => {
+      if (useMancala.getState().winner) playSfx("win");
+      else if (last.captured > 0) playSfx("capture");
+    };
     if (prefersReducedMotion()) {
+      settleSound();
       unlock();
       return;
     }
@@ -139,6 +149,7 @@ export function MancalaBoard() {
         if (cancelled) return;
         const point = center(pit);
         await slideStone(stone, point.x, point.y, step);
+        if (!cancelled) playSfx("seed", { volume: 0.6 });
         counts[pit] += 1;
         if (!cancelled) setFrame({ id: last.id, pits: counts.slice() });
       }
@@ -152,6 +163,7 @@ export function MancalaBoard() {
       }
       if (cancelled) return;
       setFrame({ id: last.id, pits: last.after });
+      settleSound();
       unlock();
     };
     void run().catch(() => {
@@ -185,7 +197,7 @@ export function MancalaBoard() {
   return (
     <div
       ref={boardRef}
-      className={`bg-secondary relative rounded-[2rem] p-3 shadow-xl transition-transform duration-500 sm:p-4 ${flipped ? "rotate-180" : ""}`}
+      className={`bg-secondary surface-raised relative rounded-[2rem] p-3 transition-transform duration-500 sm:p-4 ${flipped ? "rotate-180" : ""}`}
     >
       <p className="font-display text-primary-foreground pb-2 text-center">
         {names.dark}
@@ -227,7 +239,7 @@ export function MancalaBoard() {
       </p>
       <div
         ref={stoneRef}
-        className="bg-accent pointer-events-none absolute top-0 left-0 size-5 rounded-full opacity-0 shadow-sm"
+        className="piece-3d text-accent pointer-events-none absolute top-0 left-0 size-5 rounded-full opacity-0"
         aria-hidden
       />
     </div>

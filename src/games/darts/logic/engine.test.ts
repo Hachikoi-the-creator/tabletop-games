@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   RADII,
+  SCATTER,
   SEGMENTS,
+  SWAY,
   createDarts,
   nextTurn,
   releasePoint,
@@ -61,12 +63,29 @@ describe("darts scoring", () => {
 });
 
 describe("darts hand", () => {
-  it("settles, stays steady, then tires", () => {
-    expect(swayAmount(0)).toBeGreaterThan(swayAmount(600));
-    expect(swayAmount(1000)).toBe(swayAmount(2000));
-    expect(swayAmount(3500)).toBeGreaterThan(swayAmount(2000));
-    expect(swayAmount(60_000)).toBe(0.26);
+  it("settles to a constant wobble, then tires up to a gentle cap", () => {
+    expect(swayAmount(0)).toBe(SWAY.start);
+    expect(swayAmount(300)).toBeGreaterThan(swayAmount(600));
+    expect(swayAmount(600)).toBe(SWAY.steady);
+    expect(swayAmount(1999)).toBe(SWAY.steady);
+    expect(swayAmount(3500)).toBeGreaterThan(SWAY.steady);
+    expect(swayAmount(10_000)).toBe(SWAY.max);
+    expect(swayAmount(60_000)).toBe(SWAY.max);
+    expect(SWAY.max).toBeLessThan(SWAY.start);
     expect(swayAmount(-50)).toBe(swayAmount(0));
+  });
+
+  it("never holds perfectly still", () => {
+    const positions = [1000, 1050, 1100, 1150].map((ms) => swayAt(ms));
+    const moves = positions
+      .slice(1)
+      .map((point, index) =>
+        Math.hypot(
+          point.x - (positions[index]?.x ?? 0),
+          point.y - (positions[index]?.y ?? 0),
+        ),
+      );
+    expect(Math.min(...moves)).toBeGreaterThan(0.005);
   });
 
   it("keeps sway inside its amount", () => {
@@ -84,9 +103,12 @@ describe("darts hand", () => {
     const sway = swayAt(1500);
     const reach = (point: Point) =>
       Math.hypot(point.x - sway.x, point.y - sway.y);
-    expect(reach(still)).toBeCloseTo(0.03, 4);
-    expect(reach(moving)).toBeCloseTo(0.105, 4);
-    expect(reach(releasePoint(BULL, 1500, 99, edge))).toBeCloseTo(0.13, 4);
+    expect(reach(still)).toBeCloseTo(SCATTER, 4);
+    expect(reach(moving)).toBeCloseTo(SCATTER + 0.075, 4);
+    expect(reach(releasePoint(BULL, 1500, 99, edge))).toBeCloseTo(
+      SCATTER + 0.1,
+      4,
+    );
   });
 
   it("lands on the swayed aim when the jitter is zero", () => {

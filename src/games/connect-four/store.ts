@@ -31,8 +31,9 @@ export const useConnect = create<ConnectStore>((set, get) => ({
     const next = dropDisc(current, column);
     if (next === current) return;
     set({ ...next, motion: "drop" });
-    if (next.winner || next.draw) playSfx("win");
-    else playSfx("move");
+    playSfx("drop", { delay: 0.3 });
+    if (next.winner) playSfx("win", { delay: 0.5 });
+    else if (next.draw) playSfx("draw", { delay: 0.5 });
   },
   undo: () => {
     const current = get();

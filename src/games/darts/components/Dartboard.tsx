@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { RADII, SEGMENTS } from "../logic/engine";
 import { BOARD_SCALE } from "./geometry";
 
@@ -24,8 +25,17 @@ const bands = [
 ];
 
 export function Dartboard({ className = "" }: DartboardProps) {
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   return (
     <svg viewBox="-200 -200 400 400" className={className} aria-hidden>
+      <defs>
+        <radialGradient id={`${id}-depth`} cx="0.4" cy="0.32" r="0.7">
+          <stop offset="0" style={{ stopColor: "var(--shine)", stopOpacity: 0.16 }} />
+          <stop offset="0.55" style={{ stopColor: "var(--shine)", stopOpacity: 0 }} />
+          <stop offset="0.85" style={{ stopColor: "var(--shade)", stopOpacity: 0.08 }} />
+          <stop offset="1" style={{ stopColor: "var(--shade)", stopOpacity: 0.4 }} />
+        </radialGradient>
+      </defs>
       <circle r="200" className="fill-foreground" />
       {SEGMENTS.map((segment, index) => {
         const from = index * 18 - 9;
@@ -64,6 +74,13 @@ export function Dartboard({ className = "" }: DartboardProps) {
       })}
       <circle r={RADII.outerBull * BOARD_SCALE} className="fill-secondary" />
       <circle r={RADII.bull * BOARD_SCALE} className="fill-primary" />
+      <circle r="200" fill={`url(#${id}-depth)`} />
+      <circle
+        r="197"
+        fill="none"
+        style={{ stroke: "var(--shine)", strokeOpacity: 0.25 }}
+        strokeWidth="4"
+      />
       <g
         className="stroke-muted-foreground"
         strokeOpacity="0.55"

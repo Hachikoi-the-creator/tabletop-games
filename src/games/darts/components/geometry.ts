@@ -17,7 +17,11 @@ export type Layout = {
   hand: Point;
 };
 
-export function measureLayout(area: Element, board: Element): Layout {
+export function measureLayout(
+  area: Element,
+  board: Element,
+  dartHeight = DART_HEIGHT,
+): Layout {
   const a = area.getBoundingClientRect();
   const b = board.getBoundingClientRect();
   return {
@@ -30,7 +34,7 @@ export function measureLayout(area: Element, board: Element): Layout {
       y: b.top - a.top + b.height / 2,
     },
     unit: (b.width * BOARD_SCALE) / 400,
-    hand: { x: a.width / 2, y: a.height - DART_HEIGHT * 1.05 },
+    hand: { x: a.width / 2, y: a.height - dartHeight * 1.05 },
   };
 }
 

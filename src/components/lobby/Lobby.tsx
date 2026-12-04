@@ -78,7 +78,7 @@ export function Lobby({ onPlay }: LobbyProps) {
             key={game.route}
             type="button"
             onClick={() => onPlay(game.route)}
-            className="bg-card focus-visible:ring-accent flex flex-col gap-4 rounded-3xl p-5 text-left shadow-md transition-transform hover:-translate-y-1 focus-visible:ring-2 focus-visible:outline-none"
+            className="bg-card surface-raised focus-visible:ring-accent flex flex-col gap-4 rounded-3xl p-5 text-left transition-transform hover:-translate-y-1 focus-visible:ring-2 focus-visible:outline-none"
           >
             <div className="flex h-24 items-end gap-2">
               {game.title === "checkers" ? (
@@ -101,7 +101,7 @@ export function Lobby({ onPlay }: LobbyProps) {
                   {Array.from({ length: 8 }, (_, index) => (
                     <span
                       key={index}
-                      className="bg-accent size-5 rounded-full shadow-sm"
+                      className="piece-3d text-accent size-5 rounded-full"
                     />
                   ))}
                 </span>
@@ -111,25 +111,25 @@ export function Lobby({ onPlay }: LobbyProps) {
                   {Array.from({ length: 4 }, (_, index) => (
                     <span
                       key={index}
-                      className={`${index % 2 === 0 ? "bg-primary" : "bg-accent"} size-8 rounded-full shadow-sm`}
+                      className={`${index % 2 === 0 ? "text-primary" : "text-accent"} disc-3d size-8 rounded-full`}
                     />
                   ))}
                 </span>
               ) : null}
               {game.title === "dots" ? (
                 <span className="flex items-center gap-2">
-                  <span className="bg-foreground size-3 rounded-full" />
-                  <span className="bg-primary h-1.5 w-10 rounded-full" />
-                  <span className="bg-foreground size-3 rounded-full" />
+                  <span className="piece-3d text-foreground size-3 rounded-full" />
+                  <span className="bg-primary tile-3d h-1.5 w-10 rounded-full" />
+                  <span className="piece-3d text-foreground size-3 rounded-full" />
                   <Cat className="text-primary size-10" aria-hidden />
                 </span>
               ) : null}
               {game.title === "memory" ? (
                 <>
-                  <span className="bg-primary text-primary-foreground flex size-16 items-center justify-center rounded-2xl">
+                  <span className="bg-primary text-primary-foreground tile-3d flex size-16 items-center justify-center rounded-2xl">
                     <Rabbit className="size-8" aria-hidden />
                   </span>
-                  <span className="bg-card text-foreground flex size-16 items-center justify-center rounded-2xl shadow-sm">
+                  <span className="bg-card text-foreground tile-3d flex size-16 items-center justify-center rounded-2xl">
                     <Cat className="size-8" aria-hidden />
                   </span>
                 </>

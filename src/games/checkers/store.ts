@@ -41,9 +41,9 @@ export const useCheckers = create<CheckersStore>((set, get) => ({
     if (next === current) return;
     set({ ...next, locked: true });
     const entry = next.log.at(-1);
-    if (next.winner || next.draw) playSfx("win");
-    else if (entry?.capture) playSfx("capture");
-    else playSfx("move");
+    playSfx(entry?.capture ? "capture" : "place", { delay: 0.32 });
+    if (next.winner) playSfx("win", { delay: 0.55 });
+    else if (next.draw) playSfx("draw", { delay: 0.55 });
   },
   undo: () => {
     const current = get();

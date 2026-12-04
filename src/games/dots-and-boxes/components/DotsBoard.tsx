@@ -44,7 +44,7 @@ const wash: Record<Player, string> = {
 
 function Dot() {
   return (
-    <span className="bg-foreground size-3 shrink-0 rounded-full sm:size-4" />
+    <span className="piece-3d text-foreground relative z-10 size-3 shrink-0 rounded-full sm:size-4" />
   );
 }
 
@@ -74,7 +74,7 @@ function Line({
         className={`absolute ${horizontal ? "inset-x-1 top-1/2 h-1.5 -translate-y-1/2" : "inset-y-1 left-1/2 w-1.5 -translate-x-1/2"}`}
       >
         <span
-          className={`block size-full rounded-full ${owner ? ink[owner] : "bg-foreground/0 group-hover:bg-foreground/25"} ${fresh && horizontal ? "animate-draw-x" : ""} ${fresh && !horizontal ? "animate-draw-y" : ""}`}
+          className={`block size-full rounded-full ${owner ? `${ink[owner]} tile-3d` : "bg-foreground/0 group-hover:bg-foreground/25"} ${fresh && horizontal ? "animate-draw-x" : ""} ${fresh && !horizontal ? "animate-draw-y" : ""}`}
         />
       </span>
     </button>
@@ -91,11 +91,11 @@ function ClaimedBox({ row, col }: { row: number; col: number }) {
   const Face = faces[(row * BOXES + col) % faces.length] ?? Cat;
   return (
     <div
-      className={`flex aspect-square min-w-0 flex-1 items-center justify-center rounded-2xl ${owner ? wash[owner] : ""}`}
+      className={`flex aspect-square min-w-0 flex-1 items-center justify-center rounded-2xl ${owner ? `${wash[owner]} hole-3d text-[0.8rem]` : ""}`}
     >
       {owner ? (
         <Face
-          className={`size-2/3 ${fresh ? "animate-pop" : ""}`}
+          className={`size-2/3 drop-shadow-[0_2px_1px_color-mix(in_oklab,var(--shade)_35%,transparent)] ${fresh ? "animate-pop" : ""}`}
           strokeWidth={2.25}
           aria-hidden
         />
@@ -111,7 +111,7 @@ export function DotsBoard() {
   );
 
   return (
-    <div className="bg-card mx-auto w-full max-w-xl rounded-[2rem] p-3 shadow-xl sm:p-5">
+    <div className="bg-card surface-raised mx-auto w-full max-w-xl rounded-[2rem] p-3 sm:p-5">
       {Array.from({ length: BOXES + 1 }, (_, row) => (
         <div key={row}>
           <div className="flex items-center">

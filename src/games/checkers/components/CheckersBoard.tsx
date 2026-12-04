@@ -159,7 +159,7 @@ export function CheckersBoard() {
 
   return (
     <div
-      className={`bg-secondary rounded-[2rem] p-3 shadow-xl ${flipped ? "rotate-180" : ""} transition-transform duration-500`}
+      className={`bg-secondary surface-raised rounded-[2rem] p-3 ${flipped ? "rotate-180" : ""} transition-transform duration-500`}
     >
       <p
         className={`font-display px-2 pb-2 text-center ${flipped ? "" : ""} text-primary-foreground`}
@@ -167,10 +167,11 @@ export function CheckersBoard() {
         {names.dark}
       </p>
       <div
-        className={`grid grid-cols-8 rounded-2xl ${shake ? "animate-shake" : ""}`}
+        className={`relative grid grid-cols-8 overflow-hidden rounded-2xl ${shake ? "animate-shake" : ""}`}
         role="group"
         aria-label={t.lobby.checkers}
       >
+        <span className="hole-3d pointer-events-none absolute inset-0 z-[5] rounded-2xl text-[1.5rem]" />
         {Array.from({ length: 8 }, (_, row) =>
           Array.from({ length: 8 }, (_, col) => {
             const playable = (row + col) % 2 === 1;
@@ -190,7 +191,7 @@ export function CheckersBoard() {
                 data-square
                 data-row={row}
                 data-col={col}
-                className={`relative aspect-square ${playable ? "bg-muted" : "bg-card"}`}
+                className={`relative aspect-square ${playable ? "bg-muted bg-linear-to-br from-[color-mix(in_oklab,var(--shine)_6%,transparent)] to-[color-mix(in_oklab,var(--shade)_10%,transparent)]" : "bg-card"}`}
               >
                 {move ? (
                   <button

@@ -151,7 +151,7 @@ export function HareBoard() {
 
   return (
     <div
-      className="bg-muted @container relative aspect-[5/3] w-full rounded-[2rem] shadow-xl"
+      className="bg-muted surface-raised @container relative aspect-[5/3] w-full rounded-[2rem]"
       data-hare-board
     >
       <svg
@@ -173,6 +173,19 @@ export function HareBoard() {
           ry="30"
           className="fill-secondary/25"
         />
+        {EDGES.map(([from, to]) => (
+          <line
+            key={`shine-${from}-${to}`}
+            x1={NODES[from]?.x}
+            y1={NODES[from]?.y}
+            x2={NODES[to]?.x}
+            y2={NODES[to]?.y}
+            transform="translate(0 3)"
+            style={{ stroke: "var(--shine)", strokeOpacity: 0.45 }}
+            strokeWidth="10"
+            strokeLinecap="round"
+          />
+        ))}
         {EDGES.map(([from, to]) => (
           <line
             key={`${from}-${to}`}
@@ -200,7 +213,7 @@ export function HareBoard() {
               top: `${(node.y / 480) * 100}%`,
             }}
           >
-            <span className="bg-card pointer-events-none absolute size-7 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-sm" />
+            <span className="bg-card hole-3d pointer-events-none absolute size-7 -translate-x-1/2 -translate-y-1/2 rounded-full text-[0.8rem]" />
             {destination ? (
               <button
                 type="button"

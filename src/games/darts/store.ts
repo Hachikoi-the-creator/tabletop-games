@@ -49,17 +49,22 @@ export const useDarts = create<DartsStore>((set, get) => ({
     const next = throwDart(current, point);
     set({ ...next, flying: false });
     const hit = next.darts.at(-1)?.hit;
-    if (next.winner) playSfx("win");
-    else if (hit?.ring === "treble" || hit?.ring === "bull")
-      playSfx("capture");
-    else playSfx("thunk");
+    playSfx("thunk", { volume: hit?.ring === "miss" ? 0.6 : 1 });
+    if (next.winner) playSfx("win", { delay: 0.2 });
+    else if (next.bust) playSfx("bust", { delay: 0.15 });
+    else if (
+      hit?.ring === "treble" ||
+      hit?.ring === "double" ||
+      hit?.ring === "bull"
+    )
+      playSfx("bonus", { delay: 0.08 });
   },
   advance: () => {
     const current = get();
     const next = nextTurn(current);
     if (next === current) return;
     set(next);
-    playSfx("move");
+    playSfx("turn");
   },
   undo: () => {
     const current = get();

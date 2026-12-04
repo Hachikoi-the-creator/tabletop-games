@@ -46,7 +46,9 @@ export const useMemory = create<MemoryStore>((set, get) => ({
       ...next,
       pending: second === undefined ? null : matched ? "match" : "mismatch",
     });
-    playSfx("move");
+    playSfx("flip");
+    if (second === undefined) return;
+    playSfx(matched ? "match" : "mismatch", { delay: 0.35 });
   },
   resolve: () => {
     const current = get();
@@ -56,9 +58,9 @@ export const useMemory = create<MemoryStore>((set, get) => ({
       return;
     }
     set({ ...next, pending: null });
-    if (next.winner || next.draw) playSfx("win");
-    else if (next.last?.matched) playSfx("capture");
-    else playSfx("move");
+    if (next.winner) playSfx("win");
+    else if (next.draw) playSfx("draw");
+    else if (!next.last?.matched) playSfx("flip", { volume: 0.7 });
   },
   undo: () => {
     const current = get();

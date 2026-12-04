@@ -1,0 +1,5 @@
+Sound effects by Kenney (www.kenney.nl), released under CC0 1.0 (public domain).
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Packs used: Casino Audio, Impact Sounds, Interface Sounds, Music Jingles.
+Files were trimmed, loudness-normalized, and converted to MP3.

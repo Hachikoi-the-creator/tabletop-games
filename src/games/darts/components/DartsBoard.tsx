@@ -2,7 +2,12 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { useMessages } from "@/i18n";
-import { releasePoint, swayAmount, type Point } from "../logic/engine";
+import {
+  SCATTER,
+  releasePoint,
+  swayAmount,
+  type Point,
+} from "../logic/engine";
 import { useDartHold, type HoldFrame, type HoldRelease } from "../hooks/useDartHold";
 import { useDarts } from "../store";
 import { Dart } from "./Dart";
@@ -22,7 +27,8 @@ import { hitLabel, isBigHit } from "./hitLabel";
 
 gsap.registerPlugin(useGSAP);
 
-const STEADY_SPREAD = 0.03;
+/** Dart size for phone, tablet, and desktop. Stuck darts and the hand dart must match so a landing is seamless. */
+const DART_SIZE = "h-24 w-5 md:h-30 md:w-6 lg:h-34 lg:w-7";
 
 function stuckTransform(point: Point) {
   return `translateX(-50%) rotate(${tiltFor(point)}deg) scale(${STUCK.scaleX}, ${STUCK.scaleY})`;
@@ -38,6 +44,7 @@ export function DartsBoard() {
   const flying = useDarts((state) => state.flying);
   const pendingStart = useDarts((state) => state.pendingStart);
   const throws = useDarts((state) => state.past.length);
+  const remaining = useDarts((state) => state.scores[state.turn]);
   const launch = useDarts((state) => state.launch);
   const land = useDarts((state) => state.land);
   const advance = useDarts((state) => state.advance);
@@ -53,7 +60,11 @@ export function DartsBoard() {
 
   const layout = () =>
     areaRef.current && boardRef.current
-      ? measureLayout(areaRef.current, boardRef.current)
+      ? measureLayout(
+          areaRef.current,
+          boardRef.current,
+          handRef.current?.offsetHeight || undefined,
+        )
       : null;
 
   const flight = useRef<gsap.core.Timeline | null>(null);
@@ -101,7 +112,7 @@ export function DartsBoard() {
     const hand = handRef.current;
     if (!current || !reticle || !hand) return;
     const target = toArea(current, { x: aim.x + sway.x, y: aim.y + sway.y });
-    const spread = holding ? STEADY_SPREAD + swayAmount(holdMs) : STEADY_SPREAD;
+    const spread = holding ? SCATTER + swayAmount(holdMs) : SCATTER;
     const size = spread * current.unit * 2;
     gsap.set(reticle, {
       x: target.x,
@@ -159,14 +170,30 @@ export function DartsBoard() {
         aria-label={t.darts.board}
         aria-disabled={!ready}
         data-testid="oche"
-        className={`bg-muted focus-visible:ring-accent relative mx-auto aspect-[3/4] w-full max-w-[min(28rem,calc((100dvh_-_16rem)*0.75))] min-w-64 touch-none overflow-hidden rounded-3xl shadow-inner select-none focus-visible:ring-2 focus-visible:outline-none ${ready ? (holding ? "cursor-grabbing" : "cursor-grab") : ""}`}
+        className={`bg-muted hole-3d focus-visible:ring-accent relative mx-auto aspect-[3/4] w-full max-w-[min(26rem,calc((100dvh_-_14rem)*0.75))] min-w-64 touch-none overflow-hidden rounded-3xl text-[1.6rem] select-none md:max-w-[min(32rem,calc((100dvh_-_14rem)*0.75))] lg:max-w-[min(36rem,calc((100dvh_-_14rem)*0.75))] focus-visible:ring-2 focus-visible:outline-none ${ready ? (holding ? "cursor-grabbing" : "cursor-grab") : ""}`}
         {...bind}
       >
         <div
           ref={boardRef}
-          className="absolute top-[3%] left-[7%] aspect-square w-[86%]"
+          className="@container absolute top-[3%] left-[7%] aspect-square w-[86%]"
         >
-          <Dartboard className="size-full drop-shadow-md" />
+          <Dartboard className="size-full drop-shadow-[0_10px_14px_color-mix(in_oklab,var(--shade)_45%,transparent)]" />
+          <span
+            className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${holding || flying ? "opacity-20" : "opacity-100"}`}
+            data-testid="to-go"
+          >
+            <span
+              key={remaining}
+              className="font-display animate-pop flex flex-col items-center leading-none"
+            >
+              <span className="text-primary-foreground text-[26cqw] font-bold [text-shadow:0_0.035em_0_var(--shade),0_0.07em_0.14em_color-mix(in_oklab,var(--shade)_65%,transparent)] [-webkit-text-stroke:0.012em_var(--shade)]">
+                {remaining}
+              </span>
+              <span className="text-primary-foreground mt-[1.5cqw] rounded-full bg-[color-mix(in_oklab,var(--shade)_55%,transparent)] px-[3.5cqw] py-[0.8cqw] text-[5cqw]">
+                {t.darts.toGo}
+              </span>
+            </span>
+          </span>
           {darts.map((dart, index) => {
             const spot = boardPercent(dart.point);
             return (
@@ -181,7 +208,7 @@ export function DartsBoard() {
                 >
                   <Dart
                     tone={tone}
-                    className={`block h-30 w-6 drop-shadow-sm ${index === darts.length - 1 ? "animate-quiver" : ""}`}
+                    className={`block ${DART_SIZE} drop-shadow-sm ${index === darts.length - 1 ? "animate-quiver" : ""}`}
                   />
                 </span>
               </span>
@@ -225,7 +252,7 @@ export function DartsBoard() {
           ref={handRef}
           className="pointer-events-none absolute top-0 left-0 opacity-0"
         >
-          <Dart tone={tone} className="block h-30 w-6 drop-shadow-lg" />
+          <Dart tone={tone} className={`block ${DART_SIZE} drop-shadow-lg`} />
         </div>
       </div>
       <DartsTally darts={darts} name={names[turn]} bust={bust} />

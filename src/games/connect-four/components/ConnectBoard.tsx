@@ -5,8 +5,8 @@ import { COLS, ROWS, landingRow, type Player } from "../logic/engine";
 import { useConnect } from "../store";
 
 const discs: Record<Player, string> = {
-  dark: "bg-primary",
-  light: "bg-accent",
+  dark: "text-primary",
+  light: "text-accent",
 };
 
 export function ConnectBoard() {
@@ -24,9 +24,9 @@ export function ConnectBoard() {
   const over = Boolean(winner) || draw;
 
   return (
-    <div className="bg-secondary rounded-[2rem] p-3 shadow-xl sm:p-4">
+    <div className="bg-secondary surface-raised rounded-[2rem] p-3 sm:p-4">
       <p className="font-display text-primary-foreground flex items-center justify-center gap-2 pb-3">
-        <span className={`size-3 rounded-full ${discs[turn]}`} aria-hidden />
+        <span className={`disc-3d size-4 rounded-full ${discs[turn]}`} aria-hidden />
         {names[turn]}
       </p>
       <div
@@ -65,16 +65,16 @@ export function ConnectBoard() {
                 return (
                   <span
                     key={row}
-                    className="bg-background relative flex aspect-square items-center justify-center rounded-full"
+                    className="bg-background hole-3d relative flex aspect-square items-center justify-center rounded-full text-[clamp(0.6rem,2.4vw,1.1rem)]"
                   >
                     {occupant ? (
                       <span
-                        className={`size-[82%] rounded-full shadow-sm ${discs[occupant]} ${falling ? "animate-drop-disc" : ""} ${winning ? "ring-accent ring-2" : ""}`}
+                        className={`disc-3d size-[82%] rounded-full ${discs[occupant]} ${falling ? "animate-drop-disc" : winning ? "animate-pulse-target" : ""} ${winning ? "ring-primary-foreground ring-2" : ""}`}
                       />
                     ) : null}
                     {preview ? (
                       <span
-                        className={`size-[82%] rounded-full opacity-50 ${discs[turn]}`}
+                        className={`disc-3d size-[82%] rounded-full opacity-45 ${discs[turn]}`}
                       />
                     ) : null}
                   </span>

@@ -33,10 +33,90 @@ html.dark {
   --color-border: #51463c;
 }
 
+:root {
+  /* Light and dark ends of the palette that stay the same in both themes, used only for shading. */
+  --shine: var(--color-primary-foreground);
+  --shade: var(--color-accent-foreground);
+}
+
 html,
 body,
 #root {
   min-height: 100%;
+}
+
+/* A glossy, rounded piece tinted by its text color. */
+@utility piece-3d {
+  background:
+    radial-gradient(
+      circle at 34% 28%,
+      color-mix(in oklab, var(--shine) 70%, transparent) 0%,
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 50% 42%,
+      currentColor 0%,
+      currentColor 48%,
+      color-mix(in oklab, currentColor, var(--shade) 38%) 100%
+    );
+  box-shadow:
+    inset 0 -0.15em 0.2em color-mix(in oklab, var(--shade) 30%, transparent),
+    inset 0 0.1em 0.1em color-mix(in oklab, var(--shine) 35%, transparent),
+    0 0.18em 0.3em -0.05em color-mix(in oklab, var(--shade) 45%, transparent);
+}
+
+/* A flat disc with a raised rim, like a checker or a Connect 4 counter. */
+@utility disc-3d {
+  background:
+    radial-gradient(
+      circle at 35% 28%,
+      color-mix(in oklab, var(--shine) 55%, transparent) 0%,
+      transparent 38%
+    ),
+    radial-gradient(
+      circle,
+      currentColor 0%,
+      currentColor 52%,
+      color-mix(in oklab, currentColor, var(--shade) 28%) 56%,
+      currentColor 62%,
+      currentColor 80%,
+      color-mix(in oklab, currentColor, var(--shade) 35%) 100%
+    );
+  box-shadow:
+    inset 0 -3px 0 color-mix(in oklab, currentColor, var(--shade) 40%),
+    inset 0 2px 1px color-mix(in oklab, var(--shine) 45%, transparent),
+    0 4px 6px -2px color-mix(in oklab, var(--shade) 55%, transparent);
+}
+
+/* A board or tray that sits up off the table. */
+@utility surface-raised {
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--shine) 14%, transparent),
+    transparent 35%,
+    color-mix(in oklab, var(--shade) 12%, transparent)
+  );
+  box-shadow:
+    inset 0 2px 0 color-mix(in oklab, var(--shine) 30%, transparent),
+    inset 0 -6px 0 color-mix(in oklab, var(--shade) 22%, transparent),
+    0 22px 34px -16px color-mix(in oklab, var(--shade) 60%, transparent),
+    0 6px 10px -6px color-mix(in oklab, var(--shade) 40%, transparent);
+}
+
+/* A hole, pit, or socket cut into a surface. */
+@utility hole-3d {
+  box-shadow:
+    inset 0 0.35em 0.5em color-mix(in oklab, var(--shade) 42%, transparent),
+    inset 0 -0.1em 0.15em color-mix(in oklab, var(--shine) 30%, transparent),
+    0 1px 0 color-mix(in oklab, var(--shine) 25%, transparent);
+}
+
+/* A card or tile with a beveled edge. */
+@utility tile-3d {
+  box-shadow:
+    inset 0 1.5px 0 color-mix(in oklab, var(--shine) 40%, transparent),
+    inset 0 -3px 0 color-mix(in oklab, var(--shade) 20%, transparent),
+    0 8px 14px -8px color-mix(in oklab, var(--shade) 55%, transparent);
 }
 
 body {

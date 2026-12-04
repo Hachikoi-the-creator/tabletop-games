@@ -45,5 +45,6 @@ describe("DartsGame", () => {
     await user.click(screen.getByRole("button", { name: "New game" }));
     await user.click(screen.getByRole("button", { name: "Berry" }));
     expect(screen.getByTestId("turn")).toHaveTextContent("Berry: 501");
+    expect(screen.getByTestId("to-go")).toHaveTextContent("501to go");
   });
 });

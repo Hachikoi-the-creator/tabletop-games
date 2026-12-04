@@ -51,17 +51,19 @@ function MemoryCard({ index }: { index: number }) {
       aria-pressed={card.up || card.matched}
       disabled={card.matched || card.up || pending !== null}
       onClick={() => play(index)}
-      className={`focus-visible:ring-accent relative aspect-[3/4] [perspective:800px] focus-visible:ring-2 focus-visible:outline-none ${shaking ? "animate-shake-head" : ""}`}
+      className={`focus-visible:ring-accent relative aspect-[3/4] transition-[translate] duration-200 [perspective:800px] enabled:hover:-translate-y-1 focus-visible:ring-2 focus-visible:outline-none ${shaking ? "animate-shake-head" : ""}`}
     >
       <span
         className={`relative block size-full transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] [transform-style:preserve-3d] ${card.up || card.matched ? "[transform:rotateY(180deg)]" : ""}`}
       >
-        <span className="bg-primary text-primary-foreground absolute inset-0 flex items-center justify-center rounded-2xl shadow-sm [backface-visibility:hidden]">
-          <Sparkles className="size-8" aria-hidden />
+        <span className="bg-primary text-primary-foreground tile-3d absolute inset-0 flex items-center justify-center overflow-hidden rounded-2xl [backface-visibility:hidden]">
+          <span className="border-primary-foreground/35 absolute inset-[7%] rounded-xl border-2 border-dashed" />
+          <span className="bg-linear-to-br from-[color-mix(in_oklab,var(--shine)_28%,transparent)] absolute inset-0 to-transparent to-55%" />
+          <Sparkles className="relative size-8 drop-shadow-[0_2px_1px_color-mix(in_oklab,var(--shade)_40%,transparent)]" aria-hidden />
         </span>
-        <span className="bg-card text-foreground absolute inset-0 flex [transform:rotateY(180deg)] items-center justify-center rounded-2xl shadow-sm [backface-visibility:hidden]">
+        <span className="bg-card text-foreground tile-3d absolute inset-0 flex [transform:rotateY(180deg)] items-center justify-center rounded-2xl [backface-visibility:hidden]">
           <Face
-            className={`size-10 sm:size-12 ${cheering ? "animate-pop" : ""}`}
+            className={`size-10 drop-shadow-[0_2px_1px_color-mix(in_oklab,var(--shade)_30%,transparent)] sm:size-12 ${cheering ? "animate-pop" : ""}`}
             strokeWidth={2.25}
             aria-hidden
           />
