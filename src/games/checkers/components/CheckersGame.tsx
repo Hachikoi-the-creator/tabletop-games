@@ -66,7 +66,6 @@ export function CheckersGame({ onMenu }: CheckersGameProps) {
         onMenu={onMenu}
         onFlip={toggleFlip}
         rules={t.checkers.rules}
-        log={log.map((entry) => `${names[entry.player]} ${entry.text}`)}
         win={pendingStart ? null : win}
       >
         <CheckersBoard key={gameId} />

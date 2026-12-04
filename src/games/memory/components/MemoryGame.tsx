@@ -16,7 +16,6 @@ export function MemoryGame({ onMenu }: MemoryGameProps) {
   const draw = useMemory((state) => state.draw);
   const scores = useMemory((state) => state.scores);
   const last = useMemory((state) => state.last);
-  const log = useMemory((state) => state.log);
   const past = useMemory((state) => state.past);
   const gameId = useMemory((state) => state.gameId);
   const pendingStart = useMemory((state) => state.pendingStart);
@@ -57,7 +56,6 @@ export function MemoryGame({ onMenu }: MemoryGameProps) {
         onNewGame={newGame}
         onMenu={onMenu}
         rules={t.memory.rules}
-        log={log.map((entry) => names[entry.player])}
         win={pendingStart ? null : win}
       >
         <MemoryBoard key={gameId} />

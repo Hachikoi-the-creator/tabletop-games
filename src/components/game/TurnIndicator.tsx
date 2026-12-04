@@ -5,25 +5,21 @@ type TurnIndicatorProps = {
 };
 
 const tones = {
-  primary: "bg-primary",
-  secondary: "bg-secondary",
-  accent: "bg-accent",
+  primary: "bg-primary text-primary-foreground",
+  secondary: "bg-secondary text-secondary-foreground",
+  accent: "bg-accent text-accent-foreground",
 };
 
 export function TurnIndicator({ label, tone, detail }: TurnIndicatorProps) {
   return (
     <div
-      className="flex items-center gap-3"
+      key={label}
+      className={`animate-pop rounded-3xl px-5 py-4 text-center shadow-md ${tones[tone]}`}
       data-testid="turn"
       aria-live="polite"
     >
-      <span className={`size-4 rounded-full ${tones[tone]}`} aria-hidden />
-      <div>
-        <p className="font-display text-xl leading-none">{label}</p>
-        {detail ? (
-          <p className="text-muted-foreground mt-1 text-sm">{detail}</p>
-        ) : null}
-      </div>
+      <p className="font-display text-3xl leading-none sm:text-4xl">{label}</p>
+      {detail ? <p className="mt-2 text-sm opacity-90">{detail}</p> : null}
     </div>
   );
 }

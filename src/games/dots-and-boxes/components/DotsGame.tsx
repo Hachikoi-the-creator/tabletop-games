@@ -16,7 +16,6 @@ export function DotsGame({ onMenu }: DotsGameProps) {
   const draw = useDots((state) => state.draw);
   const scores = useDots((state) => state.scores);
   const last = useDots((state) => state.last);
-  const log = useDots((state) => state.log);
   const past = useDots((state) => state.past);
   const gameId = useDots((state) => state.gameId);
   const pendingStart = useDots((state) => state.pendingStart);
@@ -55,10 +54,6 @@ export function DotsGame({ onMenu }: DotsGameProps) {
         onNewGame={newGame}
         onMenu={onMenu}
         rules={t.dots.rules}
-        log={log.map((entry) => {
-          const name = names[entry.player];
-          return entry.claimed > 0 ? `${name} +${entry.claimed}` : name;
-        })}
         win={pendingStart ? null : win}
       >
         <DotsBoard key={gameId} />

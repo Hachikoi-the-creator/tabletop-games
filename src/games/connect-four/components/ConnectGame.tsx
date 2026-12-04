@@ -14,7 +14,6 @@ export function ConnectGame({ onMenu }: ConnectGameProps) {
   const turn = useConnect((state) => state.turn);
   const winner = useConnect((state) => state.winner);
   const draw = useConnect((state) => state.draw);
-  const log = useConnect((state) => state.log);
   const past = useConnect((state) => state.past);
   const gameId = useConnect((state) => state.gameId);
   const pendingStart = useConnect((state) => state.pendingStart);
@@ -47,10 +46,6 @@ export function ConnectGame({ onMenu }: ConnectGameProps) {
         onNewGame={newGame}
         onMenu={onMenu}
         rules={t.connect.rules}
-        log={log.map(
-          (entry) =>
-            `${names[entry.player]} ${fill(t.connect.column, { n: entry.column })}`,
-        )}
         win={pendingStart ? null : win}
       >
         <ConnectBoard key={gameId} />

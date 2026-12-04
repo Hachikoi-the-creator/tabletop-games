@@ -1,7 +1,7 @@
 import { fill, useMessages } from "@/i18n";
 import { FirstPlayerDialog } from "@/components/game/FirstPlayerDialog";
 import { GameShell } from "@/components/game/GameShell";
-import { pitLabel, type Player } from "../logic/engine";
+import { type Player } from "../logic/engine";
 import { useMancala } from "../store";
 import { MancalaBoard } from "./MancalaBoard";
 
@@ -14,7 +14,6 @@ export function MancalaGame({ onMenu }: MancalaGameProps) {
   const turn = useMancala((state) => state.turn);
   const winner = useMancala((state) => state.winner);
   const last = useMancala((state) => state.last);
-  const log = useMancala((state) => state.log);
   const past = useMancala((state) => state.past);
   const locked = useMancala((state) => state.locked);
   const undo = useMancala((state) => state.undo);
@@ -56,12 +55,6 @@ export function MancalaGame({ onMenu }: MancalaGameProps) {
         onMenu={onMenu}
         onFlip={toggleFlip}
         rules={t.mancala.rules}
-        log={log.map((entry) =>
-          fill(t.mancala.sowed, {
-            name: names[entry.player],
-            n: pitLabel(entry.pit),
-          }),
-        )}
         win={pendingStart ? null : win}
       >
         <MancalaBoard key={gameId} />

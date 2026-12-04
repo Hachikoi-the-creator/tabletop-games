@@ -70,9 +70,6 @@ export function HareGame({ onMenu }: HareGameProps) {
         onNewGame={newGame}
         onMenu={onMenu}
         rules={t.hare.rules}
-        log={log.map(
-          (entry) => `${names[entry.side]} ${entry.from + 1} → ${entry.to + 1}`,
-        )}
         win={pendingStart ? null : win}
         extra={
           <div className="flex flex-wrap items-center gap-2">
