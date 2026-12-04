@@ -7,7 +7,8 @@ export type Route =
   | "hare-and-hounds"
   | "connect-four"
   | "dots-and-boxes"
-  | "memory";
+  | "memory"
+  | "darts";
 
 const routes: Route[] = [
   "checkers",
@@ -16,6 +17,7 @@ const routes: Route[] = [
   "connect-four",
   "dots-and-boxes",
   "memory",
+  "darts",
 ];
 
 export function readRoute(): Route {

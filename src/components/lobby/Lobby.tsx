@@ -1,4 +1,5 @@
-import { Cat, Crown, Rabbit } from "lucide-react";
+import { Cat, Crown, Rabbit, Target } from "lucide-react";
+import { Dart } from "@/games/darts/components/Dart";
 import { useMessages } from "@/i18n";
 import type { Route } from "@/hooks/useRoute";
 import { useSettings } from "@/store/settingsStore";
@@ -13,14 +14,22 @@ type LobbyProps = {
 
 const games: {
   route: Route;
-  title: "checkers" | "mancala" | "hare" | "connect" | "dots" | "memory";
+  title:
+    | "checkers"
+    | "mancala"
+    | "hare"
+    | "connect"
+    | "dots"
+    | "memory"
+    | "darts";
   blurb:
     | "checkersBlurb"
     | "mancalaBlurb"
     | "hareBlurb"
     | "connectBlurb"
     | "dotsBlurb"
-    | "memoryBlurb";
+    | "memoryBlurb"
+    | "dartsBlurb";
 }[] = [
   { route: "checkers", title: "checkers", blurb: "checkersBlurb" },
   { route: "mancala", title: "mancala", blurb: "mancalaBlurb" },
@@ -28,6 +37,7 @@ const games: {
   { route: "connect-four", title: "connect", blurb: "connectBlurb" },
   { route: "dots-and-boxes", title: "dots", blurb: "dotsBlurb" },
   { route: "memory", title: "memory", blurb: "memoryBlurb" },
+  { route: "darts", title: "darts", blurb: "dartsBlurb" },
 ];
 
 export function Lobby({ onPlay }: LobbyProps) {
@@ -123,6 +133,19 @@ export function Lobby({ onPlay }: LobbyProps) {
                     <Cat className="size-8" aria-hidden />
                   </span>
                 </>
+              ) : null}
+              {game.title === "darts" ? (
+                <span className="relative block size-20">
+                  <Target
+                    className="text-primary size-20"
+                    strokeWidth={2.25}
+                    aria-hidden
+                  />
+                  <Dart
+                    tone="secondary"
+                    className="absolute top-1/2 left-1/2 h-16 w-3 origin-top -translate-x-1/2 rotate-[-35deg]"
+                  />
+                </span>
               ) : null}
               {game.title === "hare" ? (
                 <>

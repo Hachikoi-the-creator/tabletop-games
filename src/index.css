@@ -234,6 +234,27 @@ body {
   }
 }
 
+@keyframes quiver {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(7deg);
+  }
+  45% {
+    transform: rotate(-5deg);
+  }
+  70% {
+    transform: rotate(2.5deg);
+  }
+}
+
+.animate-quiver {
+  transform-origin: center top;
+  animation: quiver 0.45s ease-out;
+}
+
 .animate-breathe {
   animation: breathe 2.8s ease-in-out infinite;
 }

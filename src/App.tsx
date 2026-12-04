@@ -4,6 +4,7 @@ import { useRoute } from "@/hooks/useRoute";
 import { Lobby } from "@/components/lobby/Lobby";
 import { CheckersGame } from "@/games/checkers/components/CheckersGame";
 import { ConnectGame } from "@/games/connect-four/components/ConnectGame";
+import { DartsGame } from "@/games/darts/components/DartsGame";
 import { DotsGame } from "@/games/dots-and-boxes/components/DotsGame";
 import { HareGame } from "@/games/hare-and-hounds/components/HareGame";
 import { MancalaGame } from "@/games/mancala/components/MancalaGame";
@@ -31,5 +32,6 @@ export function App() {
   if (route === "dots-and-boxes")
     return <DotsGame onMenu={() => navigate("lobby")} />;
   if (route === "memory") return <MemoryGame onMenu={() => navigate("lobby")} />;
+  if (route === "darts") return <DartsGame onMenu={() => navigate("lobby")} />;
   return <Lobby onPlay={navigate} />;
 }

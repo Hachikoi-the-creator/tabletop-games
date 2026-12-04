@@ -7,7 +7,7 @@ export const en = {
   sound: "Sound",
   theme: "Dark mode",
   lobby: {
-    greeting: "Six little games, one cozy table.",
+    greeting: "Seven little games, one cozy table.",
     checkers: "Checkers",
     checkersBlurb: "Hop, jump, and crown a king.",
     mancala: "Mancala",
@@ -20,6 +20,8 @@ export const en = {
     dotsBlurb: "Draw the line and claim the square.",
     memory: "Memory",
     memoryBlurb: "Flip, match, and celebrate.",
+    darts: "Darts",
+    dartsBlurb: "Hold steady, aim, and let it fly.",
     play: "Play",
   },
   common: {
@@ -124,6 +126,24 @@ export const en = {
     win: "{name} remembered the most pairs.",
     draw: "Both sides found the same number of pairs.",
   },
+  darts: {
+    rules: [
+      "The starting side is chosen before the first throw. Both players start on the chosen score, 301 unless you pick another, and take turns throwing three darts.",
+      "Press and hold to pick up a dart, move to aim, and let go to throw. Your hand wobbles at first, steadies for a moment, then tires if you hold too long. Letting go while still moving scatters the dart.",
+      "Each dart takes its score off your total. The outer thin ring doubles a number, the inner thin ring triples it, the outer bull is 25, and the bull is 50.",
+      "Go below zero and you bust: your score goes back to where it was at the start of the turn, and the turn ends. The first to reach exactly zero wins.",
+    ],
+    board:
+      "Dartboard. Press and hold to aim, let go to throw. With a keyboard, aim with the arrow keys, then hold and release Space.",
+    hint: "Hold to aim, let go to throw",
+    start: "Starting score",
+    score: "{name}: {n}",
+    bull: "Bull",
+    miss: "Miss",
+    bust: "Bust!",
+    hitSay: "{name} hit {hit}.",
+    win: "{name} counted down from {n} to zero.",
+  },
 };
 
 export type Messages = typeof en;
@@ -135,7 +155,7 @@ export const es: Messages = {
   sound: "Sonido",
   theme: "Modo oscuro",
   lobby: {
-    greeting: "Seis juegos pequeños, una mesa acogedora.",
+    greeting: "Siete juegos pequeños, una mesa acogedora.",
     checkers: "Damas",
     checkersBlurb: "Salta, come y corona un rey.",
     mancala: "Mancala",
@@ -148,6 +168,8 @@ export const es: Messages = {
     dotsBlurb: "Traza la línea y quédate la caja.",
     memory: "Memoria",
     memoryBlurb: "Voltea, empareja y celebra.",
+    darts: "Dardos",
+    dartsBlurb: "Pulso firme, apunta y lanza.",
     play: "Jugar",
   },
   common: {
@@ -251,6 +273,24 @@ export const es: Messages = {
     score: "{name}: {n}",
     win: "{name} recordó más parejas.",
     draw: "Los dos bandos encontraron las mismas parejas.",
+  },
+  darts: {
+    rules: [
+      "El bando que empieza se elige antes del primer lanzamiento. Los dos empiezan con la puntuación elegida, 301 si no eliges otra, y se turnan para lanzar tres dardos.",
+      "Mantén pulsado para coger un dardo, muévete para apuntar y suelta para lanzar. Al principio la mano tiembla, luego se queda firme un momento y se cansa si esperas demasiado. Si sueltas mientras te mueves, el dardo se desvía.",
+      "Cada dardo resta su valor de tu total. El anillo fino exterior dobla el número, el anillo fino interior lo triplica, el anillo del centro vale 25 y el centro vale 50.",
+      "Si bajas de cero te pasas: tu puntuación vuelve a la del inicio del turno y el turno termina. Gana quien llegue justo a cero primero.",
+    ],
+    board:
+      "Diana. Mantén pulsado para apuntar y suelta para lanzar. Con teclado, apunta con las flechas y luego mantén y suelta Espacio.",
+    hint: "Mantén para apuntar, suelta para lanzar",
+    start: "Puntuación inicial",
+    score: "{name}: {n}",
+    bull: "Centro",
+    miss: "Fallo",
+    bust: "¡Te pasaste!",
+    hitSay: "{name} acertó {hit}.",
+    win: "{name} bajó de {n} a cero.",
   },
 };
 
