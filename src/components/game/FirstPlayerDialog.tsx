@@ -1,4 +1,4 @@
-import { Hourglass } from "lucide-react";
+import { Dices, Hourglass } from "lucide-react";
 import { useMessages } from "@/i18n";
 import { useOnline } from "@/store/onlineStore";
 import { Button } from "@/components/ui/Button";
@@ -13,12 +13,14 @@ type FirstPlayerDialogProps = {
   open: boolean;
   choices: Choice[];
   onChoose: (id: string) => void;
+  random?: () => number;
 };
 
 export function FirstPlayerDialog({
   open,
   choices,
   onChoose,
+  random = Math.random,
 }: FirstPlayerDialogProps) {
   const t = useMessages();
   const guest = useOnline(
@@ -48,6 +50,22 @@ export function FirstPlayerDialog({
             {choice.label}
           </Button>
         ))}
+        <Button
+          variant="ghost"
+          className="min-w-32"
+          disabled={choices.length === 0}
+          onClick={() => {
+            const index = Math.min(
+              Math.floor(random() * choices.length),
+              choices.length - 1,
+            );
+            const choice = choices[index];
+            if (choice) onChoose(choice.id);
+          }}
+        >
+          <Dices className="size-4" aria-hidden />
+          {t.common.random}
+        </Button>
       </div>
     </Modal>
   );

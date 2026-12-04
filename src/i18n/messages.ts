@@ -51,7 +51,8 @@ export const en = {
     drawTitle: "It's a draw",
     winTitle: "{name} wins",
     whoFirst: "Who goes first?",
-    whoFirstHint: "Pick a side to start this game.",
+    whoFirstHint: "Pick a side to start this game, or let chance decide.",
+    random: "Random",
   },
   online: {
     title: "How do you want to play?",
@@ -116,7 +117,7 @@ export const en = {
   checkers: {
     rules: [
       "The starting side is chosen before the first move. Pieces stand on the dark squares, and a man steps one square diagonally forward.",
-      "A jump takes an adjacent rival and lands in the empty square just beyond. Men may jump forward or backward. If a jump exists you must take one, and that piece keeps jumping while it can.",
+      "A jump takes an adjacent rival and lands in the empty square just beyond. Men only jump forward; kings may jump backward too. If a jump exists you must take one, and that piece keeps jumping while it can.",
       "The far row crowns a king. A king steps one square in any diagonal direction. Crowning ends the turn, even mid-jump.",
       "Take every rival piece, or leave them without a move, to win. The same position three times, or eighty quiet king moves, is a draw.",
     ],
@@ -415,7 +416,8 @@ export const es: Messages = {
     drawTitle: "Empate",
     winTitle: "Gana {name}",
     whoFirst: "¿Quién empieza?",
-    whoFirstHint: "Elige quién hace el primer movimiento.",
+    whoFirstHint: "Elige quién hace el primer movimiento, o deja que lo decida el azar.",
+    random: "Al azar",
   },
   online: {
     title: "¿Cómo quieres jugar?",
@@ -480,7 +482,7 @@ export const es: Messages = {
   checkers: {
     rules: [
       "El bando que empieza se elige antes del primer movimiento. Las fichas van en las casillas oscuras y un peón avanza una casilla en diagonal.",
-      "Un salto come a un rival vecino y cae en la casilla vacía de detrás. Los peones pueden saltar hacia adelante o hacia atrás. Si hay salto, hay que hacerlo, y esa ficha sigue saltando mientras pueda.",
+      "Un salto come a un rival vecino y cae en la casilla vacía de detrás. Los peones solo saltan hacia adelante; las damas también pueden saltar hacia atrás. Si hay salto, hay que hacerlo, y esa ficha sigue saltando mientras pueda.",
       "La última fila corona un rey. Un rey se mueve una casilla en cualquier diagonal. Coronar termina el turno, aunque queden saltos.",
       "Ganas si comes todas las fichas rivales o las dejas sin movimiento. La misma posición tres veces, u ochenta movimientos de rey sin captura ni coronación, es empate.",
     ],

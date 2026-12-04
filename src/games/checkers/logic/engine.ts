@@ -119,13 +119,13 @@ function quietMoves(
   return moves;
 }
 
-/** English draughts: men capture forward and backward. Pieces are removed as they are jumped. */
+/** English draughts: men capture forward only, kings in all four directions. Pieces are removed as they are jumped. */
 function captureMoves(
   piece: Piece,
   occupied: Map<string, Piece>,
 ): CheckersMove[] {
   const moves: CheckersMove[] = [];
-  for (const [rowDelta, colDelta] of CAPTURE_DELTAS) {
+  for (const [rowDelta, colDelta] of quietDeltas(piece)) {
     const overRow = piece.row + rowDelta;
     const overCol = piece.col + colDelta;
     const landRow = piece.row + rowDelta * 2;

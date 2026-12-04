@@ -76,10 +76,24 @@ describe("checkers", () => {
     expect(moves.every((move) => move.toRow === 3)).toBe(true);
   });
 
-  it("forces a backward capture for a man", () => {
+  it("does not let a man capture backward", () => {
     const state = withPieces(
       [
         piece({ id: "light-0", player: "light", kind: "man", row: 3, col: 2 }),
+        piece({ id: "dark-0", player: "dark", kind: "man", row: 4, col: 3 }),
+      ],
+      "light",
+    );
+    const moves = getLegalMoves(state);
+    expect(moves).toHaveLength(2);
+    expect(moves.every((move) => move.capturedId === null)).toBe(true);
+    expect(moves.every((move) => move.toRow === 2)).toBe(true);
+  });
+
+  it("forces a backward capture for a king", () => {
+    const state = withPieces(
+      [
+        piece({ id: "light-0", player: "light", kind: "king", row: 3, col: 2 }),
         piece({ id: "dark-0", player: "dark", kind: "man", row: 4, col: 3 }),
       ],
       "light",
@@ -98,8 +112,8 @@ describe("checkers", () => {
 
   it("continues a multi-jump with the same piece", () => {
     const state = withPieces([
-      piece({ id: "dark-0", player: "dark", kind: "man", row: 4, col: 1 }),
-      piece({ id: "light-0", player: "light", kind: "man", row: 5, col: 2 }),
+      piece({ id: "dark-0", player: "dark", kind: "man", row: 2, col: 1 }),
+      piece({ id: "light-0", player: "light", kind: "man", row: 3, col: 2 }),
       piece({ id: "light-1", player: "light", kind: "man", row: 5, col: 4 }),
       piece({ id: "light-2", player: "light", kind: "man", row: 7, col: 6 }),
     ]);
@@ -114,7 +128,7 @@ describe("checkers", () => {
     expect(secondMoves).toHaveLength(1);
     expect(secondMoves[0]).toMatchObject({
       pieceId: "dark-0",
-      toRow: 4,
+      toRow: 6,
       toCol: 5,
     });
     const refused = applyMove(afterFirst, {
@@ -127,7 +141,7 @@ describe("checkers", () => {
     expect(afterSecond.chainPieceId).toBeNull();
     expect(
       afterSecond.pieces.find((item) => item.id === "dark-0"),
-    ).toMatchObject({ row: 4, col: 5 });
+    ).toMatchObject({ row: 6, col: 5 });
     expect(
       afterSecond.pieces.find((item) => item.id === "light-1"),
     ).toBeUndefined();
